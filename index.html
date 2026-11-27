@@ -104,6 +104,8 @@ button.main{width:100%;background:var(--accent);color:#fff;border:0;border-radiu
 .qz h3{font-size:16.5px;margin:4px 0 12px;line-height:1.4;font-family:Inter,sans-serif;color:var(--ink)}
 .qopt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fbfaf7;border-radius:10px;padding:11px 12px;margin-bottom:8px;font:15px Inter,sans-serif;color:var(--ink);cursor:pointer}
 .qopt.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:600}
+.qopt.on{background:#e8edf6;border-color:var(--navy)}
+.main:disabled{opacity:.45;cursor:not-allowed}
 .qopt.ko{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .qopt:disabled{cursor:default}
 .qexp{font-size:14.5px;background:#f8f5ef;border-radius:10px;padding:10px 12px;margin-top:4px}
@@ -1542,38 +1544,58 @@ const QUIZ = {
   {q:"Quel rôle Belbin est le plus adapté pour finaliser un projet et garantir la qualité ?",o:["Le promoteur", "Le finisseur", "Le concepteur", "L'équipier"],a:1,e:"Le finisseur a le sens du détail, recherche les erreurs et vise la qualité : c'est le rôle de la clôture. Son revers : son perfectionnisme peut l'empêcher de conclure."},
   {q:"Vrai ou Faux : Le rôle de propulseur est souvent associé à une forte énergie et à une tendance à surmonter les obstacles.",o:["Vrai", "Faux"],a:0,e:"Vrai. Le propulseur est dynamique, à l'aise sous pression, aime les défis et surmonte les obstacles avec énergie."},
   {q:"Vrai ou Faux : Le rôle de promoteur consiste principalement à créer des idées originales et innovantes.",o:["Vrai", "Faux"],a:1,e:"Faux. Créer des idées originales est le rôle du concepteur. Le promoteur, lui, explore les opportunités et développe les contacts ; il produit peu d'idées par lui-même."},
-  {q:"Vrai ou Faux : Le rôle de coordinateur est souvent perçu comme manipulateur et peut déléguer trop de tâches.",o:["Vrai", "Faux"],a:0,e:"Vrai. Ce sont les deux points faibles du coordinateur : il peut être perçu comme manipulateur et tend à déléguer plutôt qu'à faire lui-même."}
+  {q:"Vrai ou Faux : Le rôle de coordinateur est souvent perçu comme manipulateur et peut déléguer trop de tâches.",o:["Vrai", "Faux"],a:0,e:"Vrai. Ce sont les deux points faibles du coordinateur : il peut être perçu comme manipulateur et tend à déléguer plutôt qu'à faire lui-même."},
+  {q:"Appliquons ce que vous avez appris jusqu'à présent à un scénario spécifique. Choisissez les réponses les plus correctes (choisissez TOUTES les réponses qui s'appliquent).",ctx:"Lors de la première réunion de cadrage du projet 'Tour du Monde du Management', Nathalia prend rapidement l'ascendant sur le groupe en adoptant une attitude très directive et parfois agressive. Certains membres de l'équipe semblent mal à l'aise, mais le projet avance efficacement. Comment réagissez-vous en tant que coordinateur ?",o:["Vous reconnaissez les résultats obtenus grâce à son impulsion et cherchez à équilibrer les interactions en valorisant les contributions des autres membres de l'équipe.", "Vous clarifiez les objectifs du projet pour que chacun comprenne son rôle et puisse collaborer efficacement.", "Vous laissez Nathalia continuer à diriger sans intervenir, car son approche semble fonctionner.", "Vous demandez à Nathalia de cesser immédiatement son comportement agressif, sans prendre en compte ses contributions."],a:[0,1],e:"Nathalia joue le rôle de propulseur : son impulsion fait avancer le projet, mais elle peut brusquer les autres. Le coordinateur reconnaît son apport tout en rééquilibrant les échanges, et clarifie les objectifs pour que chacun trouve sa place. Laisser faire ignore le malaise de l'équipe ; la recadrer sans reconnaître ses contributions la braque."}
  ]}
 };
 let quizSession = 10, quizRep = {};
+const estJuste=(x,r)=>Array.isArray(x.a) ? (Array.isArray(r) && r.length===x.a.length && x.a.every(v=>r.includes(v))) : r===x.a;
+let quizSel={};
 function renderQuiz(){
   const ss=document.getElementById('quizSessions');
   ss.innerHTML=Object.entries(QUIZ).map(([k,v])=>`<button class="chip ${+k===quizSession?'on':''}" data-qs="${k}">${v.titre}</button>`).join('');
-  ss.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{quizSession=+b.dataset.qs; quizRep={}; renderQuiz();});
+  ss.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{quizSession=+b.dataset.qs; quizRep={}; quizSel={}; renderQuiz();});
   const Q=QUIZ[quizSession]; const best=(saved.quiz&&saved.quiz[quizSession])||null;
-  const n=Object.keys(quizRep).length, bons=Object.entries(quizRep).filter(([i,r])=>Q.questions[i].a===r).length;
+  const n=Object.keys(quizRep).length, bons=Object.entries(quizRep).filter(([i,r])=>estJuste(Q.questions[i],r)).length;
   let html=Q.questions.map((x,i)=>{
-    const r=quizRep[i], done=r!==undefined;
-    return `<div class="card qz"><div class="qn">Question ${i+1} sur ${Q.questions.length}</div><h3>${x.q}</h3>
-      ${x.o.map((t,j)=>`<button class="qopt ${done&&j===x.a?'ok':''} ${done&&j===r&&r!==x.a?'ko':''}" data-qi="${i}" data-qj="${j}" ${done?'disabled':''}>${t}</button>`).join('')}
-      ${done?`<div class="qexp"><b>${r===x.a?'Bonne réponse.':'Pas tout à fait.'}</b> ${x.e}</div>`:''}</div>`;
+    const r=quizRep[i], done=r!==undefined, multi=Array.isArray(x.a);
+    const sel=quizSel[i]||[];
+    const cls=j=>{
+      if(!done) return multi&&sel.includes(j)?'on':'';
+      const bonne = multi ? x.a.includes(j) : j===x.a;
+      const choisie = multi ? r.includes(j) : j===r;
+      return bonne ? 'ok' : (choisie ? 'ko' : '');
+    };
+    return `<div class="card qz"><div class="qn">Question ${i+1} sur ${Q.questions.length}${multi?' · plusieurs réponses possibles':''}</div><h3>${x.q}</h3>
+      ${x.ctx?`<div class="qexp" style="margin:0 0 12px;font-style:italic">${x.ctx}</div>`:''}
+      ${x.o.map((t,j)=>`<button class="qopt ${cls(j)}" data-qi="${i}" data-qj="${j}" ${done?'disabled':''}>${multi&&!done?(sel.includes(j)?'☑ ':'☐ '):''}${t}</button>`).join('')}
+      ${multi&&!done?`<button class="main" data-qv="${i}" style="background:var(--navy);margin-top:4px" ${sel.length?'':'disabled'}>Valider ma réponse</button>`:''}
+      ${done?`<div class="qexp"><b>${estJuste(x,r)?'Bonne réponse.':'Pas tout à fait.'}</b> ${x.e}</div>`:''}</div>`;
   }).join('');
   if(n===Q.questions.length){
     html+=`<div class="card" style="background:var(--ok-soft);border-color:var(--ok)"><p style="margin:0 0 10px;color:var(--ok)"><b>Votre score : ${bons} / ${Q.questions.length}</b>${best?` · meilleur score : ${Math.max(best,bons)} / ${Q.questions.length}`:''}</p>
       <button class="main" id="quizAgain" style="background:var(--navy)">Recommencer le quiz</button></div>`;
   }else if(best){ html=`<p class="step-sub">Votre meilleur score : ${best} / ${Q.questions.length}</p>`+html; }
   document.getElementById('quizBody').innerHTML=html;
-  document.querySelectorAll('.qopt[data-qi]').forEach(b=>b.onclick=()=>{
-    quizRep[+b.dataset.qi]=+b.dataset.qj;
+  const fini=()=>{
     const Q2=QUIZ[quizSession];
     if(Object.keys(quizRep).length===Q2.questions.length){
-      const sc=Object.entries(quizRep).filter(([i,r])=>Q2.questions[i].a===r).length;
+      const sc=Object.entries(quizRep).filter(([i,r])=>estJuste(Q2.questions[i],r)).length;
       saved.quiz=saved.quiz||{}; saved.quiz[quizSession]=Math.max(saved.quiz[quizSession]||0,sc); save();
       envoyer('Quiz', `${sc}/${Q2.questions.length} · ${Q2.titre}`, sc, '', Q2.titre);
     }
     const y=window.scrollY; renderQuiz(); window.scrollTo({top:y});
+  };
+  document.querySelectorAll('.qopt[data-qi]').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.qi, j=+b.dataset.qj, x=QUIZ[quizSession].questions[i];
+    if(Array.isArray(x.a)){
+      const s=quizSel[i]||[]; quizSel[i]= s.includes(j) ? s.filter(v=>v!==j) : [...s,j];
+      const y=window.scrollY; renderQuiz(); window.scrollTo({top:y}); return;
+    }
+    quizRep[i]=j; fini();
   });
-  const ag=document.getElementById('quizAgain'); if(ag) ag.onclick=()=>{quizRep={}; renderQuiz(); window.scrollTo({top:0});};
+  document.querySelectorAll('[data-qv]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.qv; quizRep[i]=(quizSel[i]||[]).slice(); fini(); });
+  const ag=document.getElementById('quizAgain'); if(ag) ag.onclick=()=>{quizRep={}; quizSel={}; renderQuiz(); window.scrollTo({top:0});};
 }
 
 if(SUIVI_URL){
