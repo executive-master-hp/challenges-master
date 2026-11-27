@@ -66,6 +66,10 @@ button.main{width:100%;background:var(--accent);color:#fff;border:0;border-radiu
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .actions button{background:#fff;border:1px solid var(--navy);color:var(--navy);border-radius:12px;padding:12px;font:600 15px Inter,sans-serif;cursor:pointer}
 .actions button.full,.actions a.full{grid-column:1/-1}
+.actions button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.actions button.primary:disabled{opacity:.6}
+.scale.ro button{cursor:default}
+.eval textarea[readonly]{background:#f3f1ec;color:var(--ink)}
 .mailbtn{display:block;text-align:center;background:var(--accent);color:#fff;border-radius:12px;padding:13px;font:600 15px Inter,sans-serif;text-decoration:none}
 .toast{font-size:14px;color:var(--ok);text-align:center;min-height:1.2em;margin-top:8px}
 .privacy{font-size:12.5px;color:var(--muted);margin-top:10px}
@@ -304,22 +308,17 @@ footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
   <div id="cards"></div>
   <div id="statusBox"></div>
   <div class="actions">
-    <a class="full mailbtn" id="commitBtn" href="mailto:christophe.massina@ffjudo.com" target="_blank" rel="noopener" style="background:var(--navy)">✓ Je relève ces 2 challenges</a>
+    <button class="full primary" id="commitBtn" style="background:var(--navy);border-color:var(--navy)">✓ Je relève ces 2 challenges</button>
     <button id="copy">Copier mes challenges</button>
     <button id="other">Proposer d'autres challenges</button>
-    <a class="full mailbtn" id="mailEval" href="mailto:christophe.massina@ffjudo.com" target="_blank" rel="noopener">✉ Envoyer mon auto-évaluation à l'équipe pédagogique</a>
-    <button class="full" id="copyEval">Copier mon auto-évaluation</button>
+    <button class="full primary" id="saveEval" style="display:none">💾 Enregistrer mon auto-évaluation</button>
     <button class="full" id="restart">Modifier mes réponses</button>
   </div>
   <div class="toast" id="toast"></div>
   <div id="commitNote"></div>
-  <div id="mailHelp" class="card tips" style="display:none;margin-top:12px">
-    <h4>Votre messagerie ne s'est pas ouverte ?</h4>
-    <p style="margin:0 0 8px">Votre auto-évaluation est <b>déjà copiée</b>. Ouvrez votre messagerie, créez un e-mail à <b>christophe.massina@ffjudo.com</b> et collez le texte. Vous pouvez aussi le sélectionner ci-dessous.</p>
-    <textarea id="mailTxt" readonly style="width:100%;min-height:160px;padding:10px;border:1px solid var(--line);border-radius:10px;font:13px/1.45 Inter,sans-serif;background:#fff"></textarea>
-  </div>
-  <p class="privacy">Une fois vos challenges réalisés et évalués, envoyez votre auto-évaluation : elle s'ouvre dans votre messagerie, prête à partir vers l'équipe pédagogique. Si votre messagerie ne s'ouvre pas, copiez-la et envoyez-la à <b>christophe.massina@ffjudo.com</b>.<br><br>Votre profil, vos challenges et vos auto-évaluations sont enregistrés uniquement dans le navigateur de cet appareil. Rien n'est transmis sans votre envoi.</p>
+  <p class="privacy">Une fois vos challenges réalisés et évalués, cliquez sur « Enregistrer mon auto-évaluation » : elle est transmise à l'équipe pédagogique et ne peut plus être modifiée.</p>
 </div>
+<div id="histo"></div>
 
 </div>
 
@@ -605,10 +604,12 @@ async function tryCode(code){
 /* ---------- Envoi au tableau de suivi de l'équipe pédagogique ---------- */
 const SUIVI_URL = 'https://script.google.com/macros/s/AKfycbx0w7LuH645j-ETpabspOxM0En9i4My3IP0JoHtCToCTl3VM8AtTcJZulsdjDJ2GbBO/exec';
 function envoyer(etape, resume, score, detail, session){
-  if(!SUIVI_URL) return;
+  if(!SUIVI_URL) return Promise.resolve(false);
   const prenom = (document.getElementById('prenom').value.trim()) || (saved.profile&&saved.profile.prenom) || '';
   const body = JSON.stringify({prenom, code:saved.code||'', session:session||SESSION_LIB[state.session]||'', etape, resume:resume||'', score:(score===undefined?'':score), detail:detail||''});
-  try{ fetch(SUIVI_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{}); }catch(e){}
+  return fetch(SUIVI_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body})
+    .then(r=>r.text().then(t=>r.ok && /ok/.test(t)))
+    .catch(()=>false);
 }
 
 /* ---------- Bilan de décembre ---------- */
@@ -673,19 +674,11 @@ function renderBilanRes(){
      ${pr.map((x,n)=>`<div class="prio"><b>${n+1}. ${x.t}</b><small>Votre note : ${x.v}/5 · Travaillé dans : ${x.ou}</small></div>`).join('')}
      ${P.libre?`<p style="margin:10px 0 0"><b>Avec vos mots :</b> ${esc(P.libre)}</p>`:''}
      <p style="margin:12px 0 0;font-size:14.5px">Vos prochains challenges seront choisis en priorité pour travailler ces points.</p>
+     <p id="bilanEnvoi" style="margin:10px 0 0;font-size:14.5px;color:var(--ok)">${P.envoye?'✅ Bilan transmis à l\'équipe pédagogique.':''}</p>
    </div>
    <div class="actions">
-     <a class="full mailbtn" id="bilanMail" href="mailto:christophe.massina@ffjudo.com" target="_blank" rel="noopener">✉ Envoyer mon bilan à l'équipe pédagogique</a>
      <button class="full" id="bilanChallenges">Choisir mes challenges à partir de ce bilan</button>
    </div>`;
-  document.getElementById('bilanMail').addEventListener('click',e=>{
-    const p=document.getElementById('prenom').value.trim()||(saved.profile&&saved.profile.prenom)||'stagiaire';
-    const subject=`Bilan de décembre · ${p}`; const body=bilanTexte();
-    e.currentTarget.href='mailto:christophe.massina@ffjudo.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body.slice(0,1800));
-    try{ navigator.clipboard.writeText(subject+'\n\n'+body).catch(()=>{}); }catch(err){}
-    const t=document.getElementById('toast'); 
-    copyNote('bilanRes', subject+'\n\n'+body);
-  });
   document.getElementById('bilanChallenges').addEventListener('click',()=>{
     showTab('challenges');
   });
@@ -732,7 +725,7 @@ const RESETS = {};
     if(concerne && !(saved.resets||[]).includes(tag)){ saved={resets:[...(saved.resets||[]),tag]}; save(); }
   }
 })();
-saved.evals = saved.evals||{};
+saved.evals = saved.evals||{}; saved.history = saved.history||[];
 /* Nettoyage des essais du bloc 2 (sessions de test retirées) */
 (function(){
   let modif=false;
@@ -845,16 +838,17 @@ function raison(c,A){
 }
 
 /* ---------- Affichage ---------- */
+const estEnregistre = id => (saved.history||[]).some(x=>x.ids.includes(id));
 function evalBlock(c){
-  const ev = evalOf(c.id);
+  const ev = evalOf(c.id), ro = estEnregistre(c.id);
   const scales = EVAL_SCALES.map(s=>`<div class="ev-q"><div class="lab">${s.lab}</div>
-      <div class="scale" data-cid="${c.id}" data-k="${s.k}">${[1,2,3,4,5].map(n=>`<button class="${ev[s.k]==n?'on':''}" data-n="${n}">${n}</button>`).join('')}</div>
+      <div class="scale ${ro?'ro':''}" data-cid="${c.id}" data-k="${s.k}" ${ro?'data-ro="1"':''}>${[1,2,3,4,5].map(n=>`<button class="${ev[s.k]==n?'on':''}" data-n="${n}" ${ro?'disabled':''}>${n}</button>`).join('')}</div>
       <div class="scale-legend"><span>${s.lo}</span><span>${s.hi}</span></div></div>`).join('');
   const texts = EVAL_TEXTS.map(t=>`<div class="ev-q"><div class="lab">${t.lab}</div>
-      <textarea data-cid="${c.id}" data-k="${t.k}">${ev[t.k]?esc(ev[t.k]):''}</textarea></div>`).join('');
+      <textarea data-cid="${c.id}" data-k="${t.k}" ${ro?'readonly':''}>${ev[t.k]?esc(ev[t.k]):''}</textarea></div>`).join('');
   return `<details class="eval" ${Object.keys(ev).length?'open':''}>
     <summary>Mon auto-évaluation</summary>
-    <p class="sub">À remplir après avoir réalisé le challenge. Vos réponses sont enregistrées automatiquement et orienteront vos prochains challenges.</p>
+    <p class="sub">${ro?'🔒 Auto-évaluation enregistrée : elle n\'est plus modifiable.':'À remplir après avoir réalisé le challenge, puis cliquez sur « Enregistrer mon auto-évaluation » en bas de la page. Vos réponses orienteront vos prochains challenges.'}</p>
     ${scales}${texts}
     <div class="ev-sum" id="sum-${c.id}">${sumTxt(c.id)}</div>
   </details>`;
@@ -930,14 +924,14 @@ function render(ids){
   }
   document.getElementById('cards').innerHTML = bilanHTML(A,[a.id,b.id]) + intro + card(a,A)+card(b,A);
   const keep = (ids && saved.current && saved.current.ids && saved.current.ids.join()===[a.id,b.id].join()) ? saved.current : {};
-  saved.current = {session:state.session,enjeu:state.enjeu,situations:state.situations,temps:state.temps,terrain,ids:[a.id,b.id],offset,committed:keep.committed||null,done:keep.done||null};
+  saved.current = {session:state.session,enjeu:state.enjeu,situations:state.situations,temps:state.temps,terrain,ids:[a.id,b.id],offset,committed:keep.committed||null,done:keep.done||null,savedAt:keep.savedAt||null};
   save(); refreshStatus();
 }
 
 /* ---------- Challenges relevés, verrouillage et fin d'évaluation ---------- */
 const evalComplete = id => EVAL_SCALES.every(s=>+evalOf(id)[s.k]>0);
 const allEvalDone = () => !!(saved.current && saved.current.ids && saved.current.ids.every(evalComplete));
-const isLocked = () => !!(saved.current && saved.current.committed && !allEvalDone());
+const isLocked = () => !!(saved.current && saved.current.committed && !saved.current.savedAt);
 function setLocked(lock){
   ['nowCard','sessCard','go'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display=lock?'none':''; });
   const lk=document.getElementById('lockNote');
@@ -945,25 +939,31 @@ function setLocked(lock){
 }
 function refreshStatus(){
   const c=saved.current, box=document.getElementById('statusBox'); if(!box) return;
-  const committed = c && c.committed, done = allEvalDone();
+  const committed = c && c.committed, done = allEvalDone(), enreg = c && c.savedAt;
   document.getElementById('commitBtn').style.display = committed?'none':'block';
   document.getElementById('other').style.display = committed?'none':'';
   document.getElementById('restart').style.display = committed?'none':'';
-  if(committed && done && !c.done){
-    c.done=Date.now(); save();
-    const notes=c.ids.flatMap(id=>EVAL_SCALES.map(s=>+evalOf(id)[s.k]||0)).filter(Boolean);
-    const moy=notes.length?Math.round(notes.reduce((a,b)=>a+b,0)/notes.length*10)/10:'';
-    envoyer('Auto-évaluation terminée', c.ids.map(id=>fill(byId(id).titre)).join(' ; '), moy, evalText(), SESSION_LIB[c.session]);
-  }
+  document.getElementById('saveEval').style.display = (committed && done && !enreg)?'block':'none';
   if(!committed){
-    box.innerHTML=`<div class="card tips"><p style="margin:0">Ces challenges vous conviennent ? Cliquez sur <b>« Je relève ces 2 challenges »</b> : l'équipe pédagogique en sera informée, et ils resteront ouverts jusqu'à votre auto-évaluation.</p></div>`;
+    box.innerHTML=`<div class="card tips"><p style="margin:0">Ces challenges vous conviennent ? Cliquez sur <b>« Je relève ces 2 challenges »</b> : l'équipe pédagogique en sera informée, et ils resteront ouverts jusqu'à l'enregistrement de votre auto-évaluation.</p></div>`;
+  }else if(enreg){
+    box.innerHTML=`<div class="card" style="background:var(--ok-soft);border-color:var(--ok)"><p style="margin:0;color:var(--ok)">✅ <b>Auto-évaluation enregistrée le ${new Date(c.savedAt).toLocaleDateString('fr-FR')}</b> et transmise à l'équipe pédagogique. Vous pouvez la relire, mais plus la modifier. De nouveaux challenges vous seront proposés après la prochaine session.</p></div>`;
   }else if(!done){
     const reste=c.ids.filter(id=>!evalComplete(id)).length;
-    box.innerHTML=`<div class="card tips"><p style="margin:0">📌 <b>Challenges relevés le ${new Date(c.committed).toLocaleDateString('fr-FR')}.</b> Ils restent ouverts jusqu'à la fin de votre auto-évaluation : ${reste} challenge${reste>1?'s':''} à évaluer (les 4 notes de chaque challenge).</p></div>`;
+    box.innerHTML=`<div class="card tips"><p style="margin:0">📌 <b>Challenges relevés le ${new Date(c.committed).toLocaleDateString('fr-FR')}.</b> Ils restent ouverts jusqu'à l'enregistrement de votre auto-évaluation : ${reste} challenge${reste>1?'s':''} à évaluer (les 4 notes de chaque challenge).</p></div>`;
   }else{
-    box.innerHTML=`<div class="card" style="background:var(--ok-soft);border-color:var(--ok)"><p style="margin:0;color:var(--ok)">✅ <b>Auto-évaluation terminée.</b> Envoyez-la à l'équipe pédagogique avec le bouton ci-dessous. Vous pourrez ensuite recevoir de nouveaux challenges après la prochaine session.</p></div>`;
+    box.innerHTML=`<div class="card tips"><p style="margin:0">Votre auto-évaluation est complète. Relisez-la, puis cliquez sur <b>« Enregistrer mon auto-évaluation »</b> : elle sera transmise à l'équipe pédagogique et ne pourra plus être modifiée.</p></div>`;
   }
   setLocked(isLocked());
+  renderHisto();
+}
+function renderHisto(){
+  const el=document.getElementById('histo'); if(!el) return;
+  const cur=(saved.current&&saved.current.ids)||[];
+  const anciens=(saved.history||[]).filter(x=>x.ids.join()!==cur.join() || !(saved.current&&saved.current.savedAt)).slice().reverse();
+  if(!anciens.length){ el.innerHTML=''; return; }
+  el.innerHTML=`<div class="res-head"><h2>Mes challenges enregistrés</h2><p>Vos challenges des sessions précédentes et vos auto-évaluations, en lecture seule.</p></div>`+
+    anciens.map(x=>`<details class="card"><summary style="cursor:pointer;font-weight:600;color:var(--navy)">${SESSION_LIB[x.session]||'Session'} · enregistrés le ${new Date(x.savedAt).toLocaleDateString('fr-FR')}</summary>${x.ids.map(id=>byId(id)?card(byId(id),null):'').join('')}</details>`).join('');
 }
 function commitText(){
   const c=saved.current, p=document.getElementById('prenom').value.trim();
@@ -975,7 +975,7 @@ function commitText(){
 
 /* ---------- Événements auto-évaluation ---------- */
 document.addEventListener('click',e=>{
-  const b=e.target.closest('.scale[data-cid] button'); if(!b) return;
+  const b=e.target.closest('.scale[data-cid] button'); if(!b || b.parentElement.dataset.ro) return;
   const box=b.parentElement, id=box.dataset.cid, k=box.dataset.k;
   box.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
   evalOf(id)[k]=+b.dataset.n; save();
@@ -983,7 +983,7 @@ document.addEventListener('click',e=>{
   refreshStatus();
 });
 document.addEventListener('input',e=>{
-  const t=e.target; if(t.tagName!=='TEXTAREA'||!t.dataset.cid) return;
+  const t=e.target; if(t.tagName!=='TEXTAREA'||!t.dataset.cid||t.readOnly) return;
   evalOf(t.dataset.cid)[t.dataset.k]=t.value; save();
 });
 
@@ -1021,15 +1021,29 @@ document.getElementById('other').addEventListener('click',()=>{
   document.getElementById('result').scrollIntoView({behavior:'smooth',block:'start'});
 });
 document.getElementById('restart').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
-document.getElementById('commitBtn').addEventListener('click',e=>{
-  const p=document.getElementById('prenom').value.trim()||'stagiaire';
+document.getElementById('commitBtn').addEventListener('click',()=>{
   saved.current.committed=Date.now(); save();
-  const subject=`Challenges relevés · ${p} · ${SESSION_LIB[saved.current.session]}`, body=commitText();
-  e.currentTarget.href='mailto:christophe.massina@ffjudo.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-  try{ navigator.clipboard.writeText(subject+'\n\n'+body).catch(()=>{}); }catch(err){}
-  copyNote('commitNote', subject+'\n\n'+body);
   envoyer('Challenges relevés', saved.current.ids.map(id=>fill(byId(id).titre)).join(' ; '), '', saved.current.terrain?('Terrain : '+saved.current.terrain):'', SESSION_LIB[saved.current.session]);
   refreshStatus();
+});
+document.getElementById('saveEval').addEventListener('click',async()=>{
+  const c=saved.current, btn=document.getElementById('saveEval');
+  if(!c || !allEvalDone()) return;
+  btn.disabled=true; btn.textContent='Enregistrement en cours…';
+  const notes=c.ids.flatMap(id=>EVAL_SCALES.map(s=>+evalOf(id)[s.k]||0)).filter(Boolean);
+  const moy=notes.length?Math.round(notes.reduce((a,b)=>a+b,0)/notes.length*10)/10:'';
+  const ok = await envoyer('Auto-évaluation terminée', c.ids.map(id=>fill(byId(id).titre)).join(' ; '), moy, evalText(), SESSION_LIB[c.session]);
+  btn.disabled=false; btn.textContent='💾 Enregistrer mon auto-évaluation';
+  if(!ok){
+    document.getElementById('toast').style.color='var(--accent)';
+    document.getElementById('toast').textContent="L'enregistrement n'a pas abouti. Vérifiez votre connexion internet, puis cliquez à nouveau sur « Enregistrer ».";
+    return;
+  }
+  document.getElementById('toast').textContent='';
+  c.savedAt=Date.now(); c.done=c.savedAt;
+  saved.history=saved.history||[]; saved.history.push({session:c.session,ids:c.ids.slice(),committed:c.committed,savedAt:c.savedAt});
+  save(); render(c.ids); refreshStatus();
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'start'});
 });
 async function copyTxt(txt,ok){
   const t=document.getElementById('toast');
@@ -1060,18 +1074,6 @@ function evalText(){
   });
   return txt;
 }
-document.getElementById('copyEval').addEventListener('click',()=>copyTxt(evalText(),'Auto-évaluation copiée. Collez-la dans un e-mail ou vos notes.'));
-document.getElementById('mailEval').addEventListener('click',e=>{
-  const p=document.getElementById('prenom').value.trim();
-  const subject=`Auto-évaluation · ${p||'stagiaire'} · ${SESSION_LIB[state.session]}`;
-  let body=evalText(); if(body.length>1800) body=body.slice(0,1800)+'\n[…] (texte tronqué : complétez par un copier-coller si besoin)';
-  e.currentTarget.href='mailto:christophe.massina@ffjudo.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-  /* filet de sécurité : copie automatique + texte affiché, au cas où la messagerie ne s'ouvre pas */
-  const full=evalText();
-  try{ navigator.clipboard.writeText(subject+'\n\n'+full).catch(()=>{}); }catch(err){}
-  const help=document.getElementById('mailHelp'); document.getElementById('mailTxt').value=subject+'\n\n'+full;
-  help.style.display='block';
-});
 
 /* ---------- Profil enregistré : accueil ---------- */
 function showProfile(show){
@@ -1137,7 +1139,8 @@ document.getElementById('bilanGo').addEventListener('click',()=>{
   const precedent = saved.bilan && saved.bilan.date && (Date.now()-saved.bilan.date > 7*864e5) ? {date:saved.bilan.date,rep:saved.bilan.rep} : (saved.bilan&&saved.bilan.precedent)||null;
   saved.bilan={date:Date.now(),rep:{...bilanRep},libre:document.getElementById('bilanLibre').value.trim(),precedent};
   appliquerBilan(); renderBilanRes();
-  envoyer('Bilan', bilanPriorites(saved.bilan.rep).map((x,n)=>`${n+1}. ${x.t} (${x.v}/5)`).join(' ; '), '', bilanTexte(), 'Bilan de décembre');
+  envoyer('Bilan', bilanPriorites(saved.bilan.rep).map((x,n)=>`${n+1}. ${x.t} (${x.v}/5)`).join(' ; '), '', bilanTexte(), 'Bilan de décembre')
+    .then(ok=>{ saved.bilan.envoye=ok; save(); const el=document.getElementById('bilanEnvoi'); if(el){ el.style.color=ok?'var(--ok)':'var(--accent)'; el.textContent= ok?'✅ Bilan transmis à l\'équipe pédagogique.':'⚠ Le bilan n\'a pas pu être transmis. Vérifiez votre connexion et cliquez à nouveau sur « Voir mes priorités ».'; } });
   document.getElementById('bilanRes').scrollIntoView({behavior:'smooth',block:'start'});
 });
 if(bilanDispo()){
@@ -1161,11 +1164,13 @@ function welcome(){
   const bits=[P.fonction, LIB.contexte[P.contexte], LIB.equipe[P.equipe], LIB.profil[P.profil]].filter(Boolean);
   document.getElementById('wProfile').textContent = 'Votre profil : '+bits.join(' · ');
   if(saved.current && saved.current.ids){
-    const n = saved.current.ids.filter(id=>(+evalOf(id).realise||0)>=4).length;
     const wc=document.getElementById('wCurrent'); wc.style.display='block';
-    wc.textContent = n===2
-      ? `Vos 2 challenges (${SESSION_LIB[saved.current.session]}) sont réalisés. Vos auto-évaluations orienteront les prochains.`
-      : `Challenges en cours (${SESSION_LIB[saved.current.session]}) : ${n} sur 2 réalisé${n>1?'s':''}. Pensez à les évaluer : vos prochains challenges en tiendront compte.`;
+    wc.textContent = saved.current.savedAt
+      ? `Votre auto-évaluation (${SESSION_LIB[saved.current.session]}) est enregistrée. Vous pourrez relever de nouveaux challenges après la prochaine session.`
+      : saved.current.committed
+        ? `Challenges en cours (${SESSION_LIB[saved.current.session]}) : pensez à remplir puis enregistrer votre auto-évaluation.`
+        : `Des challenges vous ont été proposés (${SESSION_LIB[saved.current.session]}) : relevez-les pour les garder.`;
+    document.getElementById('wResume').textContent = saved.current.savedAt ? 'Revoir mes challenges' : 'Retrouver et évaluer mes challenges';
     document.getElementById('wResume').style.display='inline-block';
     if(isLocked()) document.getElementById('wResume').click();
   }
@@ -1298,7 +1303,7 @@ function renderQuiz(){
 }
 
 if(SUIVI_URL){
-  document.querySelectorAll('.privacy').forEach(p=>p.innerHTML="Pour assurer votre suivi, vos challenges relevés, vos auto-évaluations, votre bilan et vos scores au quiz sont transmis à l'équipe pédagogique de l'Executive Master. Ils sont aussi enregistrés dans le navigateur de cet appareil.");
+  document.querySelectorAll('.privacy').forEach(p=>p.innerHTML="Une fois vos challenges réalisés et évalués, cliquez sur « Enregistrer mon auto-évaluation » : elle ne pourra plus être modifiée. Pour assurer votre suivi, vos challenges relevés, vos auto-évaluations, votre bilan et vos scores au quiz sont transmis à l'équipe pédagogique de l'Executive Master.");
 }
 (async function init(){
   const m = (location.hash||'').match(/^#c-([A-Za-z0-9]{6})$/);
