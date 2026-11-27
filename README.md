@@ -1,4 +1,4 @@
-# Mes challenges entre deux sessions
+# Mon Suivi individuel
 
 Page d'accompagnement des stagiaires de l'Executive Master Management et Coaching « Piloter la Haute Performance » (Université Paris Dauphine-PSL × Dojo Academy).
 
