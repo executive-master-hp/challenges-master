@@ -389,8 +389,7 @@ footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
   <div class="card">
     <h2 class="step-title">Grille d'auto-évaluation · Modules 2 &amp; 3</h2>
     <p class="step-sub">Une fiche à chacun des 5 moments du parcours : 15 janvier (point de départ), 02 avril, 22 juin, 22 septembre et 15 octobre (bilan final). Choisissez une seule réponse par ligne. Les scores sont descriptifs et servent votre réflexion : ils ne constituent pas une note.</p>
-    <div class="q"><label class="title">Je prépare</label><div class="chips" id="gModule"></div></div>
-    <div class="q"><label class="title">Moment</label><div class="chips" id="gMoment"></div></div>
+    <div class="q"><label class="title">Ma fiche du</label><div class="chips" id="gMoment"></div></div>
     <div class="gscale"><span><b>1</b> Pas encore</span><span><b>2</b> En partie</span><span><b>3</b> Le plus souvent</span><span><b>4</b> Pleinement</span></div>
   </div>
   <div id="gEtat"></div>
@@ -1319,14 +1318,14 @@ const G_GROUPS=[
 ];
 const G_LABELS=["Pas encore","En partie","Le plus souvent","Pleinement"];
 const G_REFL=["Ce que cette auto-évaluation me fait comprendre de moi","Un point fort que je veux consolider","Un point de vigilance que je m’engage à travailler","Ce qui a bougé depuis ma dernière fiche"];
-const G_MODULES=["Module 2","Module 3"], G_MOMENTS=["15 janvier","02 avril","22 juin","22 septembre","15 octobre"];
+const G_MODULE="Modules 2 et 3", G_MOMENTS=["15 janvier","02 avril","22 juin","22 septembre","15 octobre"];
 const G_DATES={"15 janvier":"2027-01-15","02 avril":"2027-04-02","22 juin":"2027-06-22","22 septembre":"2027-09-22","15 octobre":"2027-10-15"};
 const gDateLong=m=>new Date(G_DATES[m]+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 function gProchain(m){ const i=G_MOMENTS.indexOf(m); return i>=0&&i<G_MOMENTS.length-1? G_MOMENTS[i+1] : null; }
 let gIdx=0; G_GROUPS.forEach(g=>{ g.ids=g.items.map(()=>gIdx++); });
 const G_TOTAL=gIdx;
-let gSel={module:null,moment:null}, gRep={notes:Array(G_TOTAL).fill(null),refl:["","","",""]};
-const gFiche=()=> (saved.grilles||[]).find(f=>f.module===gSel.module && f.moment===gSel.moment);
+let gSel={module:G_MODULE,moment:null}, gRep={notes:Array(G_TOTAL).fill(null),refl:["","","",""]};
+const gFiche=()=> (saved.grilles||[]).find(f=>f.moment===gSel.moment);
 const gAvg=(notes,ids)=> ids.every(i=>notes[i])? ids.reduce((s,i)=>s+notes[i],0)/ids.length : null;
 const gFmt=v=> v===null?'—':v.toFixed(2).replace('.',',');
 function gRappelHtml(f){
@@ -1357,7 +1356,7 @@ function gRappelBind(f){
 function renderGrille(){
   const chips=(id,opts,key)=>{ document.getElementById(id).innerHTML=opts.map(o=>`<button class="chip ${gSel[key]===o?'on':''}" data-g${key}="${o}">${o}</button>`).join('');
     document.querySelectorAll(`[data-g${key}]`).forEach(b=>b.onclick=()=>{ gSel[key]=b.getAttribute('data-g'+key); const f=gFiche(); gRep= f?{notes:f.notes.slice(),refl:f.refl.slice()}:(gRep.locked?{notes:Array(G_TOTAL).fill(null),refl:["","","",""]}:gRep); gRep.locked=!!f; renderGrille(); }); };
-  chips('gModule',G_MODULES,'module'); chips('gMoment',G_MOMENTS,'moment');
+  chips('gMoment',G_MOMENTS,'moment');
   const f=gFiche(), ro=!!f;
   document.getElementById('gEtat').innerHTML = ro ? `<div class="card" style="background:var(--ok-soft);border-color:var(--ok)"><p style="margin:0;color:var(--ok)">🔒 <b>Fiche enregistrée le ${new Date(f.date).toLocaleDateString('fr-FR')}</b> et transmise à l'équipe pédagogique. Vous pouvez la relire, mais plus la modifier. Votre progression est visible dans l'onglet « Mon évolution ».</p></div>${gRappelHtml(f)}` : '';
   if(ro) gRappelBind(f);
@@ -1376,7 +1375,7 @@ function renderGrille(){
 document.getElementById('gPrint').addEventListener('click',()=>{ try{ window.print(); }catch(e){} });
 document.getElementById('gSave').addEventListener('click',async()=>{
   const t=document.getElementById('gToast'); t.style.color='var(--accent)';
-  const manque=[]; if(!gSel.module) manque.push('le module'); if(!gSel.moment) manque.push('le moment');
+  const manque=[]; if(!gSel.moment) manque.push('le moment');
   const vides=gRep.notes.filter(v=>!v).length; if(vides) manque.push(`${vides} critère${vides>1?'s':''}`);
   if(manque.length){ t.textContent='Il reste à renseigner : '+manque.join(', ')+'.'; return; }
   if(gFiche()){ t.textContent='Une fiche est déjà enregistrée pour ce moment.'; return; }
@@ -1404,7 +1403,7 @@ function evoChart(fiches){
   const n=fiches.length, x=i=> ml + (n===1? iw/2 : i*iw/(n-1)), y=v=> mt + ih - (v-1)/3*ih;
   let g='';
   [1,2,3,4].forEach(v=>{ g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="#e3ddd3" stroke-width="1"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5d6577">${v}</text>`; });
-  fiches.forEach((f,i)=>{ const a = n===1?'middle':(i===0?'start':(i===n-1?'end':'middle')); g+=`<text x="${x(i)}" y="${H-mb+18}" text-anchor="${a}" font-size="11" fill="#5d6577">${court(f.moment)}<tspan x="${x(i)}" dy="13" font-size="10">${f.module.replace('Module ','Module\u00a0')}</tspan></text>`; });
+  fiches.forEach((f,i)=>{ const a = n===1?'middle':(i===0?'start':(i===n-1?'end':'middle')); g+=`<text x="${x(i)}" y="${H-mb+18}" text-anchor="${a}" font-size="11" fill="#5d6577">${court(f.moment)}</text>`; });
   const serie=(vals,col,w,r)=>{ let s=''; if(n>1) s+=`<polyline fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" points="${vals.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
     vals.forEach((v,i)=>{ s+=`<circle cx="${x(i)}" cy="${y(v)}" r="${r}" fill="${col}" stroke="#fff" stroke-width="2"/>`; }); return s; };
   G_GROUPS.forEach((gr,k)=>{ g+=serie(fiches.map(f=>f.dims[k]),EVO_COLORS[k],2,4.5); });
@@ -1424,7 +1423,7 @@ function renderEvolution(){
       ${evoChart(fiches)}
       <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--navy);font-weight:600;font-size:14px">Voir le détail en tableau</summary>
       <table class="evo" style="margin-top:8px"><tr><th>Fiche</th>${G_GROUPS.map((g,k)=>`<th>${k+1}</th>`).join('')}<th>Moy.</th></tr>
-      ${fiches.map(f=>`<tr><td>${f.module} · ${f.moment}</td>${f.dims.map(v=>`<td>${gFmt(v)}</td>`).join('')}<td><b>${gFmt(f.moyenne)}</b></td></tr>`).join('')}</table>
+      ${fiches.map(f=>`<tr><td>${f.moment}</td>${f.dims.map(v=>`<td>${gFmt(v)}</td>`).join('')}<td><b>${gFmt(f.moyenne)}</b></td></tr>`).join('')}</table>
       <p class="step-sub" style="margin:6px 0 0">${G_GROUPS.map((g,k)=>`${k+1}. ${g.name}`).join(' · ')}</p></details></div>`;
   }
   const hist=(saved.history||[]);
@@ -1439,7 +1438,7 @@ function renderEvolution(){
   document.getElementById('evoBody').innerHTML=html;
   const tip=document.getElementById('evoTip');
   document.querySelectorAll('[data-evo]').forEach(r=>{
-    const show=e=>{ const f=fiches[+r.dataset.evo]; tip.innerHTML=`<b>${f.module} · ${f.moment}</b><br>`+G_GROUPS.map((g,k)=>`<span style="color:${EVO_COLORS[k]}">●</span> ${g.name} : ${gFmt(f.dims[k])}`).join('<br>')+`<br><b>Moyenne générale : ${gFmt(f.moyenne)}</b>`;
+    const show=e=>{ const f=fiches[+r.dataset.evo]; tip.innerHTML=`<b>Fiche du ${f.moment}</b><br>`+G_GROUPS.map((g,k)=>`<span style="color:${EVO_COLORS[k]}">●</span> ${g.name} : ${gFmt(f.dims[k])}`).join('<br>')+`<br><b>Moyenne générale : ${gFmt(f.moyenne)}</b>`;
       tip.style.display='block'; const box=r.closest('div').getBoundingClientRect(); const px=(e.touches?e.touches[0].clientX:e.clientX)-box.left; tip.style.left=Math.min(Math.max(px-90,0),box.width-200)+'px'; tip.style.top='10px'; };
     r.addEventListener('mousemove',show); r.addEventListener('touchstart',show,{passive:true}); r.addEventListener('mouseleave',()=>tip.style.display='none');
   });
