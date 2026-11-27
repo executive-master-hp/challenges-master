@@ -1332,7 +1332,7 @@ function gRappelHtml(f){
   const nx=gProchain(f.moment);
   if(!nx) return `<div class="card"><p style="margin:0">🏁 <b>C'était votre dernière fiche du parcours.</b> Retrouvez l'ensemble de votre progression dans l'onglet « Mon évolution ».</p></div>`;
   const deja=(saved.rappels||{})[nx];
-  return `<div class="card"><h3 style="margin:0 0 6px">📅 Prochaine auto-évaluation : ${gDateLong(nx)}</h3>
+  return `<div class="card" id="gRappel" style="border:2px solid var(--navy)"><h3 style="margin:0 0 6px">📅 Prochaine auto-évaluation : ${gDateLong(nx)}</h3>
   ${deja?`<p style="margin:0;color:var(--ok)">✅ Rappel programmé : un e-mail vous sera envoyé le ${new Date(G_DATES[nx]+"T12:00:00").toLocaleDateString('fr-FR')} à l'adresse <b>${esc(deja)}</b>.</p>`
   :`<p class="step-sub" style="margin:0 0 10px">Voulez-vous recevoir un rappel par e-mail ce jour-là, avec le lien vers votre page ?</p>
   <input id="gMail" type="email" autocomplete="email" placeholder="votre.adresse@exemple.fr" value="${esc(saved.email||'')}" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fbfaf7;box-sizing:border-box">
@@ -1340,6 +1340,7 @@ function gRappelHtml(f){
   <p id="gMailMsg" style="margin:8px 0 0;font-size:14px"></p>
   <p style="margin:8px 0 0;font-size:12px;color:var(--muted)">Votre adresse sert uniquement à l'envoi de ces rappels par l'équipe pédagogique du master.</p>`}</div>`;
 }
+function gVersRappel(){ setTimeout(()=>{ const c=document.getElementById('gRappel')||document.getElementById('gEtat'); if(c) c.scrollIntoView({behavior:'smooth',block:'center'}); const m=document.getElementById('gMail'); if(m&&!m.value) setTimeout(()=>{ try{ m.focus({preventScroll:true}); }catch(e){} },500); },80); }
 function gRappelBind(f){
   const b=document.getElementById('gMailBtn'); if(!b) return;
   b.onclick=async()=>{
@@ -1350,7 +1351,7 @@ function gRappelBind(f){
     let ok=false;
     try{ const r=await fetch(SUIVI_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({etape:'Rappel',prenom:(saved.profile&&saved.profile.prenom)||'',code:saved.code||'',email:mail,moment:nx,date:G_DATES[nx]})}); ok=(await r.text()).trim()==='ok'; }catch(e){}
     if(!ok){ b.disabled=false; msg.style.color='var(--accent)'; msg.textContent="L'enregistrement du rappel n'a pas abouti. Vérifiez votre connexion et réessayez."; return; }
-    saved.email=mail; saved.rappels=saved.rappels||{}; saved.rappels[nx]=mail; save(); renderGrille();
+    saved.email=mail; saved.rappels=saved.rappels||{}; saved.rappels[nx]=mail; save(); renderGrille(); gVersRappel();
   };
 }
 function renderGrille(){
@@ -1392,7 +1393,7 @@ document.getElementById('gSave').addEventListener('click',async()=>{
   if(!ok){ t.textContent="L'enregistrement n'a pas abouti. Vérifiez votre connexion internet, puis cliquez à nouveau sur « Enregistrer ma fiche »."; return; }
   t.textContent='';
   saved.grilles=saved.grilles||[]; saved.grilles.push({module:gSel.module,moment:gSel.moment,date:Date.now(),notes:gRep.notes.slice(),refl:gRep.refl.slice(),dims,moyenne:moy});
-  save(); gRep.locked=true; renderGrille(); window.scrollTo({top:0,behavior:'smooth'});
+  save(); gRep.locked=true; renderGrille(); gVersRappel();
 });
 
 /* ---------- Mon évolution ---------- */
