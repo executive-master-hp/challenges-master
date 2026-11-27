@@ -351,8 +351,8 @@ footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
 <div class="tabpane" id="tab-bilan" style="display:none">
 <div class="card tips" id="bilanClosed"><p style="margin:0">Le bilan de vos compétences ouvre le <b>1er décembre</b>. Revenez dans cet onglet à partir de cette date.</p></div>
 <div class="card" id="bilanEntry" style="display:none;border:2px solid var(--navy)">
-  <h2 class="step-title">Bilan de décembre</h2>
-  <p class="step-sub" style="margin-bottom:12px">Faites le point en 5 minutes sur vos compétences de manager-coach : le bilan vous indique vos 3 priorités et oriente vos prochains challenges.</p>
+  <h2 class="step-title" id="bilanTitre">Bilan de décembre</h2>
+  <p class="step-sub" style="margin-bottom:12px">Faites le point en 5 minutes sur vos compétences de manager-coach : le bilan vous indique vos 3 priorités et oriente vos prochains challenges. Trois bilans jalonnent le parcours (décembre, juillet, octobre) avec les mêmes phrases, pour voir votre progression.</p>
   <button class="main" id="bilanOpen" style="background:var(--navy)">Faire mon bilan</button>
 </div>
 
@@ -666,7 +666,14 @@ function envoyer(etape, resume, score, detail, session){
 }
 
 /* ---------- Bilan de décembre ---------- */
-const BILAN_OUVERTURE = new Date('2026-12-01T00:00:00');
+const BILAN_PERIODES=[
+ {id:'dec', lib:'Bilan de décembre', court:'Déc.', ouvre:'2026-12-01', quand:'le 1er décembre'},
+ {id:'juil',lib:'Bilan de juillet',  court:'Juil.',ouvre:'2027-07-09', quand:'le 9 juillet, juste après la session « Conduire le changement »'},
+ {id:'oct', lib:"Bilan d'octobre",   court:'Oct.', ouvre:'2027-10-08', quand:'le 8 octobre, juste après la dernière session'}];
+const bOuv=p=>new Date(p.ouvre+'T00:00:00');
+function bilanPeriode(){ const ok=BILAN_PERIODES.filter(p=>new Date()>=bOuv(p)); return ok.length?ok[ok.length-1]:(location.hash==='#bilan'?BILAN_PERIODES[0]:null); }
+function bilanSuivant(){ return BILAN_PERIODES.find(p=>new Date()<bOuv(p))||null; }
+const BILAN_OUVERTURE = bOuv(BILAN_PERIODES[0]);
 const BILAN = [
  {dom:"Me connaître et me réguler", items:[
   {k:"b1",t:"Je connais mes rôles naturels dans un collectif, et leurs défauts.",dev:["ecoute"],ou:"Module 1 · rôles Belbin"},
@@ -689,10 +696,12 @@ const BILAN = [
 const BILAN_ITEMS = BILAN.flatMap(d=>d.items.map(i=>({...i,dom:d.dom})));
 let bilanRep = {};
 
-function bilanDispo(){ return new Date()>=BILAN_OUVERTURE || location.hash==='#bilan'; }
+function bilanDispo(){ return !!bilanPeriode(); }
+function bilansListe(){ saved.bilans=saved.bilans||{}; if(saved.bilan && !Object.keys(saved.bilans).length) saved.bilans[saved.bilan.periode||'dec']={date:saved.bilan.date,rep:saved.bilan.rep,libre:saved.bilan.libre}; return BILAN_PERIODES.filter(p=>saved.bilans[p.id]).map(p=>({...p,...saved.bilans[p.id]})); }
 function renderBilanQs(){
-  bilanRep = Object.assign({}, (saved.bilan&&saved.bilan.rep)||{});
-  document.getElementById('bilanLibre').value = (saved.bilan&&saved.bilan.libre)||'';
+  const per=bilanPeriode(), cur=per&&(saved.bilans||{})[per.id];
+  bilanRep = Object.assign({}, (cur&&cur.rep)||{});
+  document.getElementById('bilanLibre').value = (cur&&cur.libre)||'';
   document.getElementById('bilanQs').innerHTML = BILAN.map(d=>`<div class="bdom">${d.dom}</div>`+d.items.map(i=>`
     <div class="bq"><div class="lab">${i.t}</div>
       <div class="scale" data-bk="${i.k}">${[1,2,3,4,5].map(n=>`<button class="${bilanRep[i.k]==n?'on':''}" data-n="${n}">${n}</button>`).join('')}</div>
@@ -704,7 +713,7 @@ function bilanPriorites(rep){
 function bilanTexte(){
   const P=saved.bilan; if(!P) return '';
   const p=document.getElementById('prenom').value.trim()||(saved.profile&&saved.profile.prenom)||'';
-  let t=`BILAN DE DÉCEMBRE${p?' — '+p:''}\nRéalisé le ${new Date(P.date).toLocaleDateString('fr-FR')}\n`;
+  let t=`${(BILAN_PERIODES.find(x=>x.id===P.periode)||BILAN_PERIODES[0]).lib.toUpperCase()}${p?' — '+p:''}\nRéalisé le ${new Date(P.date).toLocaleDateString('fr-FR')}\n`;
   BILAN.forEach(d=>{ t+=`\n${d.dom.toUpperCase()}\n`; d.items.forEach(i=>{ t+=`- ${i.t} : ${P.rep[i.k]||'—'} / 5\n`; }); });
   t+=`\nMES 3 PRIORITÉS\n`+bilanPriorites(P.rep).map((x,n)=>`${n+1}. ${x.t} (${x.v}/5) — travaillé dans : ${x.ou}`).join('\n');
   if(P.libre) t+=`\n\nCe que je veux travailler, avec mes mots : ${P.libre}`;
@@ -716,7 +725,7 @@ function renderBilanRes(){
   const prev=P.precedent;
   const doms=BILAN.map(d=>{
     const v=d.items.map(i=>+P.rep[i.k]||0).filter(Boolean); const avg=v.length?v.reduce((a,b)=>a+b,0)/v.length:0;
-    let pv=''; if(prev){ const w=d.items.map(i=>+prev.rep[i.k]||0).filter(Boolean); if(w.length){ const pa=w.reduce((a,b)=>a+b,0)/w.length; const diff=avg-pa; pv=` <span style="color:${diff>=0?'var(--ok)':'var(--accent)'}">(${diff>=0?'+':''}${diff.toFixed(1).replace('.',',')} depuis le dernier bilan)</span>`; } }
+    let pv=''; if(prev){ const w=d.items.map(i=>+prev.rep[i.k]||0).filter(Boolean); if(w.length){ const pa=w.reduce((a,b)=>a+b,0)/w.length; const diff=avg-pa; pv=` <span style="color:${diff>=0?'var(--ok)':'var(--accent)'}">(${diff>=0?'+':''}${diff.toFixed(1).replace('.',',')} depuis le bilan précédent)</span>`; } }
     return `<div style="font-size:14.5px"><b>${d.dom}</b> · ${avg.toFixed(1).replace('.',',')} / 5${pv}</div><div class="bar"><i style="width:${avg/5*100}%"></i></div>`;
   }).join('');
   const pr=bilanPriorites(P.rep);
@@ -1189,17 +1198,30 @@ document.getElementById('bilanGo').addEventListener('click',()=>{
   const err=document.getElementById('bilanErr');
   if(manque){ err.textContent=`Il reste ${manque} phrase${manque>1?'s':''} sans réponse.`; return; }
   err.textContent='';
-  const precedent = saved.bilan && saved.bilan.date && (Date.now()-saved.bilan.date > 7*864e5) ? {date:saved.bilan.date,rep:saved.bilan.rep} : (saved.bilan&&saved.bilan.precedent)||null;
-  saved.bilan={date:Date.now(),rep:{...bilanRep},libre:document.getElementById('bilanLibre').value.trim(),precedent};
+  const per=bilanPeriode(); bilansListe();
+  const libre=document.getElementById('bilanLibre').value.trim();
+  saved.bilans[per.id]={date:Date.now(),rep:{...bilanRep},libre};
+  const avant=bilansListe().filter(b=>BILAN_PERIODES.indexOf(BILAN_PERIODES.find(x=>x.id===b.id))<BILAN_PERIODES.indexOf(per));
+  const pr=avant.length?avant[avant.length-1]:null;
+  saved.bilan={date:Date.now(),rep:{...bilanRep},libre,periode:per.id,precedent:pr?{date:pr.date,rep:pr.rep}:null};
   appliquerBilan(); renderBilanRes();
-  envoyer('Bilan', bilanPriorites(saved.bilan.rep).map((x,n)=>`${n+1}. ${x.t} (${x.v}/5)`).join(' ; '), '', bilanTexte(), 'Bilan de décembre')
+  envoyer('Bilan', bilanPriorites(saved.bilan.rep).map((x,n)=>`${n+1}. ${x.t} (${x.v}/5)`).join(' ; '), '', bilanTexte(), per.lib)
     .then(ok=>{ saved.bilan.envoye=ok; save(); const el=document.getElementById('bilanEnvoi'); if(el){ el.style.color=ok?'var(--ok)':'var(--accent)'; el.textContent= ok?'✅ Bilan transmis à l\'équipe pédagogique.':'⚠ Le bilan n\'a pas pu être transmis. Vérifiez votre connexion et cliquez à nouveau sur « Voir mes priorités ».'; } });
   document.getElementById('bilanRes').scrollIntoView({behavior:'smooth',block:'start'});
 });
-if(bilanDispo()){
-  document.getElementById('bilanEntry').style.display='block';
-  if(saved.bilan){ document.getElementById('bilanOpen').textContent='Revoir ou refaire mon bilan'; }
-}
+(function(){
+  const per=bilanPeriode(), nx=bilanSuivant(), fait=per&&(saved.bilans||{})[per.id]||(per&&per.id==='dec'&&saved.bilan&&!saved.bilans);
+  const closed=document.getElementById('bilanClosed');
+  if(per){
+    document.getElementById('bilanEntry').style.display='block';
+    document.getElementById('bilanTitre').textContent=per.lib;
+    if(fait) document.getElementById('bilanOpen').textContent='Revoir ou refaire mon bilan';
+    closed.style.display = nx ? 'block' : 'none';
+    if(nx) closed.innerHTML=`<p style="margin:0">Prochain bilan : <b>${nx.quand}</b>. Vous répondrez aux mêmes phrases, pour mesurer votre progression.</p>`;
+  } else if(nx){
+    closed.innerHTML=`<p style="margin:0">Le bilan de vos compétences ouvre <b>${nx.quand}</b>. Revenez dans cet onglet à partir de cette date. Deux autres bilans suivront : le 9 juillet et le 8 octobre.</p>`;
+  }
+})();
 if(location.hash==='#bilan'){ setTimeout(()=>{ showTab('bilan'); document.getElementById('bilanOpen').click(); },50); }
 paintChips();
 function welcome(){
@@ -1244,7 +1266,7 @@ function showTab(t){
   if(t==='autoeval') renderGrille();
   if(t==='evolution') renderEvolution();
   try{ document.querySelector('.tab.on').scrollIntoView({inline:'center',block:'nearest'}); }catch(e){}
-  if(t==='bilan' && bilanDispo()){ document.getElementById('bilanClosed').style.display='none'; }
+
   window.scrollTo({top:0});
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
@@ -1409,9 +1431,10 @@ function renderEvolution(){
   html+=`<div class="card"><h2 class="step-title">Mes challenges</h2>`+(hist.length?`<table class="evo"><tr><th>Session</th><th>Enregistrés le</th><th>Moyenne de mon auto-évaluation (sur 5)</th></tr>${hist.map(x=>{const v=x.ids.flatMap(id=>EVAL_SCALES.map(s=>+evalOf(id)[s.k]||0)).filter(Boolean); const m=v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1).replace('.',','):'—'; return `<tr><td>${SESSION_LIB[x.session]||''}</td><td>${new Date(x.savedAt).toLocaleDateString('fr-FR')}</td><td><b>${m}</b></td></tr>`;}).join('')}</table>`:`<p class="step-sub" style="margin:0">Vos challenges apparaîtront ici une fois leur auto-évaluation enregistrée.</p>`)+`</div>`;
   const qz=saved.quiz||{};
   html+=`<div class="card"><h2 class="step-title">Mes quiz</h2>`+(Object.keys(qz).length?`<table class="evo"><tr><th>Quiz</th><th>Meilleur score</th></tr>${Object.entries(qz).map(([k,v])=>`<tr><td>${QUIZ[k]?QUIZ[k].titre:k}</td><td><b>${v} / ${QUIZ[k]?QUIZ[k].questions.length:''}</b></td></tr>`).join('')}</table>`:`<p class="step-sub" style="margin:0">Vos scores apparaîtront ici après votre premier quiz.</p>`)+`</div>`;
-  if(saved.bilan){
-    const B=saved.bilan, P=B.precedent;
-    html+=`<div class="card"><h2 class="step-title">Mon bilan</h2><table class="evo"><tr><th>Domaine</th>${P?`<th>${new Date(P.date).toLocaleDateString('fr-FR')}</th>`:''}<th>${new Date(B.date).toLocaleDateString('fr-FR')}</th></tr>${BILAN.map(d=>{const m=r=>{const v=d.items.map(i=>+r[i.k]||0).filter(Boolean);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1).replace('.',','):'—';}; return `<tr><td>${d.dom}</td>${P?`<td>${m(P.rep)}</td>`:''}<td><b>${m(B.rep)}</b></td></tr>`;}).join('')}</table></div>`;
+  const BL=bilansListe();
+  if(BL.length){
+    const m=(d,r)=>{const v=d.items.map(i=>+r[i.k]||0).filter(Boolean);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1).replace('.',','):'—';};
+    html+=`<div class="card"><h2 class="step-title">Mes bilans de compétences</h2><p class="step-sub" style="margin:0 0 8px">Moyenne par domaine, sur 5.</p><table class="evo"><tr><th>Domaine</th>${BL.map(b=>`<th>${b.court}</th>`).join('')}</tr>${BILAN.map(d=>`<tr><td>${d.dom}</td>${BL.map((b,j)=>`<td>${j===BL.length-1?'<b>':''}${m(d,b.rep)}${j===BL.length-1?'</b>':''}</td>`).join('')}</tr>`).join('')}</table></div>`;
   }
   document.getElementById('evoBody').innerHTML=html;
   const tip=document.getElementById('evoTip');
