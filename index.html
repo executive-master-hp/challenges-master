@@ -349,10 +349,13 @@ footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
 <div class="tabpane" id="tab-avis" style="display:none">
   <div class="card">
     <h2 class="step-title">Votre avis sur la session</h2>
-    <p class="step-sub">Quelques minutes pour nous dire ce que vous avez pensé de la session : vos retours nous aident à faire évoluer le programme.</p>
-    <p style="margin:0;font-size:14px">Le formulaire ne s'affiche pas ? <a href="https://docs.google.com/forms/d/1Fy-uxlgw3JnKXJItCpWEdBx5IWb72QIT7NvttbQNBuk/viewform" target="_blank" rel="noopener">Ouvrez-le dans une nouvelle page</a>.</p>
+    <p class="step-sub">Les notes sont sur 7. Vos réponses sont anonymes : elles sont transmises à l'équipe pédagogique sans votre nom.</p>
+    <div class="q"><label class="title">Session concernée</label><div class="chips" id="avisSession"></div></div>
   </div>
-  <iframe id="avisFrame" data-src="https://docs.google.com/forms/d/1Fy-uxlgw3JnKXJItCpWEdBx5IWb72QIT7NvttbQNBuk/viewform?embedded=true" style="width:100%;height:1400px;border:0;border-radius:14px;background:#fff" loading="lazy" title="Formulaire de satisfaction"></iframe>
+  <div class="card" id="avisForm"></div>
+  <button class="main" id="avisGo">Envoyer mon avis</button>
+  <div class="err" id="avisErr"></div>
+  <div id="avisMerci"></div>
 </div>
 
 <div class="tabpane" id="tab-quiz" style="display:none">
@@ -1481,11 +1484,49 @@ function showTab(t){
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   document.querySelectorAll('.tabpane').forEach(p=>p.style.display = p.id==='tab-'+t ? '' : 'none');
   if(t==='quiz') renderQuiz();
-  if(t==='avis'){ const f=document.getElementById('avisFrame'); if(!f.src) f.src=f.dataset.src; }
+  if(t==='avis') renderAvis();
   if(t==='bilan' && bilanDispo()){ document.getElementById('bilanClosed').style.display='none'; }
   window.scrollTo({top:0});
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
+/* ---------- Avis (formulaire de satisfaction, questions identiques au formulaire de la promo 1) ---------- */
+const AVIS_Q = [
+  {k:"q1",t:"QUEL EST VOTRE NIVEAU DE SATISFACTION GLOBALE SUR CETTE SESSION DE FORMATION ?",note:true},
+  {k:"q2",t:"EST CE QUE LES CONTENUS ONT ETE A LA HAUTEUR DE VOS ATTENTES ?",note:true},
+  {k:"q3",t:"AVEZ VOUS DES REMARQUES PARTICULIÈRES PAR RAPPORT AU CONTENU DE LA FORMATION ?"},
+  {k:"q4",t:"QUEL EST VOTRE NIVEAU DE SATISFACTION PAR RAPPORT AU(X) FORMATEUR(S) ?",note:true},
+  {k:"q5",t:"A(ONT)-T-IL (S) RÉPONDU A VOS ATTENTES ET/OU VOS QUESTIONS ?",note:true},
+  {k:"q6",t:"AVEZ VOUS DES REMARQUES PARTICULIÈRES PAR RAPPORT AU DÉROULEMENT ET LA QUALITÉ DU OU DES INTERVENANT(S) ?"},
+  {k:"q7",t:"AVEZ-VOUS DES SUGGESTIONS D’AMÉLIORATIONS QUI AURAIENT PU RENDRE CETTE SESSION DE FORMATION ENCORE MIEUX POUR VOUS ?"},
+  {k:"q8",t:"QUE RETENEZ VOUS DE CETTE SESSION DE FORMATION ?"}
+];
+let avisRep={}, avisSession=10;
+function renderAvis(){
+  document.getElementById('avisSession').innerHTML=Object.entries(SESSION_LIB).filter(([k])=>BANK.some(c=>c.s===+k)).map(([k,v])=>`<button class="chip ${+k===avisSession?'on':''}" data-as="${k}">${v}</button>`).join('');
+  document.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>{avisSession=+b.dataset.as; renderAvis();});
+  const deja = saved.avis && saved.avis[avisSession];
+  document.getElementById('avisMerci').innerHTML = deja ? `<div class="card" style="background:var(--ok-soft);border-color:var(--ok)"><p style="margin:0;color:var(--ok)">✅ Merci, votre avis sur cette session a été envoyé le ${new Date(deja).toLocaleDateString('fr-FR')}.</p></div>` : '';
+  document.getElementById('avisForm').style.display = deja?'none':'';
+  document.getElementById('avisGo').style.display = deja?'none':'';
+  if(deja) return;
+  document.getElementById('avisForm').innerHTML = AVIS_Q.map(q=>`<div class="bq"><div class="lab" style="font-weight:600">${q.t}</div>
+    ${q.note?`<div class="scale" data-ak="${q.k}">${[1,2,3,4,5,6,7].map(n=>`<button class="${avisRep[q.k]==n?'on':''}" data-n="${n}">${n}</button>`).join('')}</div><div class="scale-legend"><span>1</span><span>7</span></div>`
+      :`<textarea data-ak="${q.k}" style="width:100%;min-height:70px;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fbfaf7">${avisRep[q.k]?esc(avisRep[q.k]):''}</textarea>`}</div>`).join('');
+  document.querySelectorAll('.scale[data-ak] button').forEach(b=>b.onclick=()=>{
+    const box=b.parentElement; box.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); avisRep[box.dataset.ak]=+b.dataset.n; });
+  document.querySelectorAll('textarea[data-ak]').forEach(t=>t.oninput=()=>{avisRep[t.dataset.ak]=t.value;});
+}
+document.getElementById('avisGo').addEventListener('click',()=>{
+  const err=document.getElementById('avisErr');
+  const manque=AVIS_Q.filter(q=>q.note ? !avisRep[q.k] : !(avisRep[q.k]||'').trim()).length;
+  if(manque){ err.textContent=`Il reste ${manque} question${manque>1?'s':''} sans réponse (écrivez « Non » si vous n'avez rien à ajouter).`; return; }
+  if(!SUIVI_URL){ err.textContent="L'envoi des avis n'est pas encore activé. Merci de réessayer un peu plus tard."; return; }
+  err.textContent='';
+  const rep={}; AVIS_Q.forEach(q=>rep[q.k]=avisRep[q.k]);
+  try{ fetch(SUIVI_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({etape:'Satisfaction',session:SESSION_LIB[avisSession],reponses:rep})}).catch(()=>{}); }catch(e){}
+  saved.avis=saved.avis||{}; saved.avis[avisSession]=Date.now(); save(); avisRep={}; renderAvis(); window.scrollTo({top:0,behavior:'smooth'});
+});
 
 /* ---------- Quiz ---------- */
 const QUIZ = {
