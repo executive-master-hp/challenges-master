@@ -388,7 +388,7 @@ footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
 <div class="tabpane" id="tab-autoeval" style="display:none">
   <div class="card">
     <h2 class="step-title">Grille d'auto-évaluation · Modules 2 &amp; 3</h2>
-    <p class="step-sub">Une fiche par moment. Choisissez une seule réponse par ligne. Les scores sont descriptifs et servent votre réflexion : ils ne constituent pas une note.</p>
+    <p class="step-sub">Une fiche à chacun des 5 moments du parcours : 15 janvier (point de départ), 02 avril, 22 juin, 22 septembre et 15 octobre (bilan final). Choisissez une seule réponse par ligne. Les scores sont descriptifs et servent votre réflexion : ils ne constituent pas une note.</p>
     <div class="q"><label class="title">Je prépare</label><div class="chips" id="gModule"></div></div>
     <div class="q"><label class="title">Moment</label><div class="chips" id="gMoment"></div></div>
     <div class="gscale"><span><b>1</b> Pas encore</span><span><b>2</b> En partie</span><span><b>3</b> Le plus souvent</span><span><b>4</b> Pleinement</span></div>
@@ -1297,7 +1297,7 @@ const G_GROUPS=[
 ];
 const G_LABELS=["Pas encore","En partie","Le plus souvent","Pleinement"];
 const G_REFL=["Ce que cette auto-évaluation me fait comprendre de moi","Un point fort que je veux consolider","Un point de vigilance que je m’engage à travailler","Ce qui a bougé depuis ma dernière fiche"];
-const G_MODULES=["Module 2","Module 3"], G_MOMENTS=["02 avril","22 juin","22 septembre"];
+const G_MODULES=["Module 2","Module 3"], G_MOMENTS=["15 janvier","02 avril","22 juin","22 septembre","15 octobre"];
 let gIdx=0; G_GROUPS.forEach(g=>{ g.ids=g.items.map(()=>gIdx++); });
 const G_TOTAL=gIdx;
 let gSel={module:null,moment:null}, gRep={notes:Array(G_TOTAL).fill(null),refl:["","","",""]};
@@ -1348,12 +1348,12 @@ document.getElementById('gSave').addEventListener('click',async()=>{
 /* ---------- Mon évolution ---------- */
 const EVO_COLORS=['#257de0','#f47230','#00b894','#f2a600','#ee7fac'];
 function evoChart(fiches){
-  const W=360,H=230,ml=24,mr=16,mt=22,mb=34, iw=W-ml-mr, ih=H-mt-mb;
-  const court=m=>({'02 avril':'avril','22 juin':'juin','22 septembre':'sept.'}[m]||m);
+  const W=360,H=240,ml=24,mr=16,mt=22,mb=44, iw=W-ml-mr, ih=H-mt-mb;
+  const court=m=>({'15 janvier':'janv.','02 avril':'avril','22 juin':'juin','22 septembre':'sept.','15 octobre':'oct.'}[m]||m);
   const n=fiches.length, x=i=> ml + (n===1? iw/2 : i*iw/(n-1)), y=v=> mt + ih - (v-1)/3*ih;
   let g='';
   [1,2,3,4].forEach(v=>{ g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="#e3ddd3" stroke-width="1"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5d6577">${v}</text>`; });
-  fiches.forEach((f,i)=>{ const a = n===1?'middle':(i===0?'start':(i===n-1?'end':'middle')); g+=`<text x="${x(i)}" y="${H-mb+20}" text-anchor="${a}" font-size="11" fill="#5d6577">${f.module.replace('Module ','M')} · ${court(f.moment)}</text>`; });
+  fiches.forEach((f,i)=>{ const a = n===1?'middle':(i===0?'start':(i===n-1?'end':'middle')); g+=`<text x="${x(i)}" y="${H-mb+18}" text-anchor="${a}" font-size="11" fill="#5d6577">${court(f.moment)}<tspan x="${x(i)}" dy="13" font-size="10">${f.module.replace('Module ','Module\u00a0')}</tspan></text>`; });
   const serie=(vals,col,w,r)=>{ let s=''; if(n>1) s+=`<polyline fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" points="${vals.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
     vals.forEach((v,i)=>{ s+=`<circle cx="${x(i)}" cy="${y(v)}" r="${r}" fill="${col}" stroke="#fff" stroke-width="2"/>`; }); return s; };
   G_GROUPS.forEach((gr,k)=>{ g+=serie(fiches.map(f=>f.dims[k]),EVO_COLORS[k],2,4.5); });
@@ -1363,7 +1363,7 @@ function evoChart(fiches){
   return `<div style="position:relative"><svg class="evo-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution de vos moyennes d'auto-évaluation, sur 4">${g}</svg><div class="evo-tip" id="evoTip"></div></div>`;
 }
 function renderEvolution(){
-  const fiches=(saved.grilles||[]).slice().sort((a,b)=>a.date-b.date);
+  const fiches=(saved.grilles||[]).slice().sort((a,b)=>(G_MOMENTS.indexOf(a.moment)-G_MOMENTS.indexOf(b.moment))||(a.date-b.date));
   let html='';
   html+=`<div class="card"><h2 class="step-title">Ma grille d'auto-évaluation</h2>`;
   if(!fiches.length){ html+=`<p class="step-sub" style="margin:0">Aucune fiche enregistrée pour l'instant. Remplissez votre première fiche dans l'onglet « Auto-évaluation » : votre courbe apparaîtra ici.</p></div>`; }
