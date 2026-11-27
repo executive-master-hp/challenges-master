@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes challenges entre deux sessions · Executive Master</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f3ee; --card:#ffffff; --ink:#1b2333; --muted:#5d6577; --line:#e3ddd3;
+  --navy:#16284a; --accent:#c4472d; --accent-soft:#f6e3dc; --ok:#2f6b4f; --ok-soft:#e1efe7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+header .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-family:Fraunces,Georgia,serif;font-weight:650;font-size:30px;line-height:1.15;margin:8px 0 10px;color:var(--navy)}
+header p{color:var(--muted);margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 18px;margin-bottom:16px}
+.q{margin-bottom:22px}
+.q:last-child{margin-bottom:0}
+.q label.title{display:block;font-weight:600;margin-bottom:4px}
+.q .hint{font-size:13.5px;color:var(--muted);margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fbfaf7;border-radius:999px;padding:8px 14px;font-size:14.5px;cursor:pointer;user-select:none;transition:all .15s;color:var(--ink);font-family:inherit}
+.chip:hover{border-color:var(--navy)}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+input[type=text]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fbfaf7}
+.step-title{font-family:Fraunces,Georgia,serif;font-size:19px;color:var(--navy);margin:0 0 4px;font-weight:650}
+.step-sub{font-size:13.5px;color:var(--muted);margin:0 0 16px}
+.sessions{display:grid;gap:10px}
+.session{border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:#fbfaf7;text-align:left;font:inherit;color:inherit}
+.session.on{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset;background:#fff}
+.session b{display:block;color:var(--navy)}
+.session span{font-size:13.5px;color:var(--muted)}
+button.main{width:100%;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:14px;font:600 16px Inter,sans-serif;cursor:pointer}
+.err{color:var(--accent);font-size:14px;margin-top:10px;min-height:1em}
+/* Accueil profil enregistré */
+.welcome{display:none;background:var(--navy);color:#fff;border-radius:14px;padding:18px;margin-bottom:16px}
+.welcome h2{font-family:Fraunces,Georgia,serif;margin:0 0 6px;font-size:22px}
+.welcome p{margin:0 0 12px;color:#d9deea;font-size:14.5px}
+.welcome .btns{display:flex;flex-wrap:wrap;gap:8px}
+.welcome button{background:#fff;color:var(--navy);border:0;border-radius:10px;padding:10px 14px;font:600 14.5px Inter,sans-serif;cursor:pointer}
+.welcome button.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+/* Résultats */
+#result{display:none}
+.res-head{margin:28px 0 14px}
+.res-head h2{font-family:Fraunces,Georgia,serif;color:var(--navy);margin:0 0 6px;font-size:24px}
+.res-head p{margin:0;color:var(--muted)}
+.ch .tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+.tag.soi{background:var(--ok-soft);color:var(--ok)}
+.tag.col{background:var(--accent-soft);color:var(--accent)}
+.ch h3{font-family:Fraunces,Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--navy);line-height:1.25}
+.ch .tool{font-size:14px;color:var(--muted);margin-bottom:12px}
+.ch .why{background:#f8f5ef;border-left:3px solid var(--navy);padding:10px 12px;border-radius:0 8px 8px 0;font-size:15px;margin-bottom:14px}
+.ch .reason{font-size:13.5px;color:var(--ok);margin:-4px 0 12px}
+.ch h4,.tips h4{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.ch ol{margin:0;padding-left:20px}
+.ch ol li{margin-bottom:6px}
+.ch .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:13.5px}
+.ch .meta span{background:#f1ede6;border-radius:8px;padding:4px 10px}
+.tips{background:#fbf7ef}
+.tips h4:first-child{margin-top:0}
+.tips ul{margin:0;padding-left:20px}.tips li{margin-bottom:6px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.actions button{background:#fff;border:1px solid var(--navy);color:var(--navy);border-radius:12px;padding:12px;font:600 15px Inter,sans-serif;cursor:pointer}
+.actions button.full,.actions a.full{grid-column:1/-1}
+.mailbtn{display:block;text-align:center;background:var(--accent);color:#fff;border-radius:12px;padding:13px;font:600 15px Inter,sans-serif;text-decoration:none}
+.toast{font-size:14px;color:var(--ok);text-align:center;min-height:1.2em;margin-top:8px}
+.privacy{font-size:12.5px;color:var(--muted);margin-top:10px}
+/* Auto-évaluation */
+.eval{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
+.eval summary{cursor:pointer;font-weight:600;color:var(--navy);list-style:none;display:flex;align-items:center;gap:8px}
+.eval summary::-webkit-details-marker{display:none}
+.eval summary::before{content:"▸";transition:transform .15s}
+.eval[open] summary::before{transform:rotate(90deg)}
+.eval .sub{font-size:13.5px;color:var(--muted);margin:6px 0 12px}
+.ev-q{margin:14px 0}
+.ev-q .lab{font-size:14.5px;font-weight:500;margin-bottom:6px}
+.scale{display:flex;gap:6px}
+.scale button{flex:1;border:1px solid var(--line);background:#fbfaf7;border-radius:8px;padding:8px 0;font:600 14px Inter,sans-serif;cursor:pointer;color:var(--ink)}
+.scale button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.scale-legend{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:3px}
+.eval textarea{width:100%;min-height:64px;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fbfaf7;resize:vertical}
+.ev-sum{background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:10px 12px;font-size:14.5px;margin-top:10px}
+.aide{margin-top:12px;background:#f8f5ef;border-radius:10px;padding:10px 12px}
+.aide summary{cursor:pointer;font-weight:600;color:var(--navy);font-size:14.5px}
+.aide ul{margin:8px 0 0;padding-left:18px;font-size:14.5px}.aide li{margin-bottom:4px}
+.bq{padding:12px 0;border-bottom:1px solid var(--line)}
+.bq:last-child{border-bottom:0}
+.bq .lab{font-size:15px;margin-bottom:8px}
+.bdom{font-family:Fraunces,Georgia,serif;color:var(--navy);font-size:17px;margin:18px 0 2px}
+.bar{height:10px;border-radius:6px;background:#ece6dc;overflow:hidden;margin:4px 0 12px}
+.bar i{display:block;height:100%;background:var(--navy);border-radius:6px}
+.prio{border-left:4px solid var(--accent);padding:8px 12px;margin:10px 0;background:#fff;border-radius:0 10px 10px 0}
+.prio b{color:var(--navy)}
+.prio small{display:block;color:var(--muted);margin-top:3px}
+footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
+@media (max-width:480px){h1{font-size:25px}.actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">Executive Master · Piloter la Haute Performance</div>
+  <h1>Vos 2 challenges entre deux sessions</h1>
+  <p id="intro">Répondez à quelques questions sur votre réalité professionnelle. Vous recevrez deux challenges concrets pour expérimenter les outils vus en formation avant la prochaine session.</p>
+</header>
+
+<div class="welcome" id="welcome">
+  <h2 id="wTitle">Bon retour</h2>
+  <p id="wProfile"></p>
+  <p id="wCurrent" style="display:none"></p>
+  <div class="btns">
+    <button id="wResume" style="display:none">Retrouver et évaluer mes challenges</button>
+    <button class="ghost" id="wEdit">Modifier mon profil</button>
+  </div>
+</div>
+
+<div class="card" id="bilanEntry" style="display:none;border:2px solid var(--navy)">
+  <h2 class="step-title">Bilan de décembre</h2>
+  <p class="step-sub" style="margin-bottom:12px">Faites le point en 5 minutes sur vos compétences de manager-coach : le bilan vous indique vos 3 priorités et oriente vos prochains challenges.</p>
+  <button class="main" id="bilanOpen" style="background:var(--navy)">Faire mon bilan</button>
+</div>
+
+<div id="bilanSec" style="display:none">
+  <div class="card">
+    <h2 class="step-title">Mon bilan : ce que je dois travailler</h2>
+    <p class="step-sub">Pour chaque phrase, indiquez où vous en êtes aujourd'hui, de 1 (pas encore) à 5 (tout à fait). Répondez à partir de ce que vous faites vraiment, pas de ce que vous aimeriez faire.</p>
+    <div id="bilanQs"></div>
+    <div class="q" style="margin-top:18px">
+      <label class="title" for="bilanLibre">Ce que je veux travailler en priorité, avec mes mots <span style="font-weight:400;color:var(--muted)">(facultatif)</span></label>
+      <textarea id="bilanLibre" style="width:100%;min-height:70px;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fbfaf7"></textarea>
+    </div>
+  </div>
+  <button class="main" id="bilanGo">Voir mes priorités</button>
+  <div class="err" id="bilanErr"></div>
+  <div id="bilanRes"></div>
+</div>
+
+<div class="card" id="codeCard" style="background:#fbf7ef">
+  <h2 class="step-title">Votre code personnel</h2>
+  <p class="step-sub">Si l'équipe pédagogique vous a transmis un code, saisissez-le : votre profil sera pré-rempli. Sinon, passez directement aux questions.</p>
+  <div style="display:flex;gap:8px">
+    <input type="text" id="code" placeholder="Ex. AB12CD" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.15em">
+    <button id="codeGo" style="flex:none;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:0 18px;font:600 15px Inter,sans-serif;cursor:pointer">Valider</button>
+  </div>
+  <div id="codeMsg" style="font-size:14px;margin-top:8px;min-height:1em"></div>
+</div>
+
+<!-- 1. PROFIL : rempli une seule fois -->
+<div class="card" id="profileCard">
+  <h2 class="step-title">1. Votre profil</h2>
+  <p class="step-sub">À remplir une seule fois : il est enregistré sur cet appareil et repris automatiquement aux sessions suivantes.</p>
+
+  <div class="q">
+    <label class="title" for="prenom">Votre prénom</label>
+    <input type="text" id="prenom" autocomplete="given-name" placeholder="Ex. Camille">
+  </div>
+
+  <div class="q">
+    <label class="title" for="fonction">Votre fonction <span style="font-weight:400;color:var(--muted)">(facultatif)</span></label>
+    <input type="text" id="fonction" placeholder="Ex. responsable d'agence, entraîneur de pôle, DRH…">
+  </div>
+
+  <div class="q" data-q="contexte" data-single>
+    <label class="title">Dans quel univers travaillez-vous ?</label>
+    <div class="chips">
+      <button class="chip" data-v="entreprise">Entreprise</button>
+      <button class="chip" data-v="sport">Sport (club, pôle, équipe)</button>
+      <button class="chip" data-v="institution">Fédération, collectivité, association</button>
+    </div>
+  </div>
+
+  <div class="q" data-q="role" data-single>
+    <label class="title">Dans votre travail, vous êtes plutôt…</label>
+    <div class="chips">
+      <button class="chip" data-v="manager">Manager ou responsable d'une équipe</button>
+      <button class="chip" data-v="entraineur">Entraîneur ou encadrant sportif</button>
+      <button class="chip" data-v="accompagnant">Coach ou consultant : j'accompagne des personnes</button>
+      <button class="chip" data-v="formateur">Formateur</button>
+      <button class="chip" data-v="entrepreneur">Entrepreneur</button>
+    </div>
+  </div>
+
+  <div class="q" data-q="equipe" data-single>
+    <label class="title">Combien de personnes managez-vous ou accompagnez-vous ?</label>
+    <div class="chips">
+      <button class="chip" data-v="0">Aucune directement</button>
+      <button class="chip" data-v="petite">1 à 5</button>
+      <button class="chip" data-v="moyenne">6 à 15</button>
+      <button class="chip" data-v="grande">Plus de 15</button>
+    </div>
+  </div>
+
+  <div class="q" data-q="experience" data-single>
+    <label class="title">Depuis combien de temps managez-vous ou accompagnez-vous des personnes ?</label>
+    <div class="chips">
+      <button class="chip" data-v="debut">Moins de 2 ans</button>
+      <button class="chip" data-v="confirme">2 à 10 ans</button>
+      <button class="chip" data-v="expert">Plus de 10 ans</button>
+    </div>
+  </div>
+
+  <div class="q" data-q="profil" data-single>
+    <label class="title">Dans votre rôle, vous vous reconnaissez plutôt comme…</label>
+    <p class="hint">D'après la boussole d'investissement vue en formation.</p>
+    <div class="chips">
+      <button class="chip" data-v="passionne">Passionné · le plaisir de la mission</button>
+      <button class="chip" data-v="competiteur">Compétiteur · l'intensité du résultat</button>
+      <button class="chip" data-v="structure">Structuré · la rigueur du pilotage</button>
+      <button class="chip" data-v="stratege">Stratège · la solidité sous pression</button>
+      <button class="chip" data-v="nsp">Je ne sais pas encore</button>
+    </div>
+  </div>
+
+  <div class="q" data-q="dev">
+    <label class="title">Qu'aimeriez-vous développer chez vous ?</label>
+    <p class="hint">Plusieurs choix possibles.</p>
+    <div class="chips">
+      <button class="chip" data-v="ecoute">Écoute et questionnement</button>
+      <button class="chip" data-v="affirmation">Affirmation et fermeté</button>
+      <button class="chip" data-v="emotions">Gestion de mes émotions</button>
+      <button class="chip" data-v="parole">Prise de parole</button>
+      <button class="chip" data-v="sens">Donner du sens</button>
+      <button class="chip" data-v="deleguer">Faire confiance, responsabiliser</button>
+    </div>
+  </div>
+
+  <div class="q" data-q="rapport" data-single>
+    <label class="title">Face à un nouvel outil, vous êtes plutôt…</label>
+    <div class="chips">
+      <button class="chip" data-v="direct">J'essaie volontiers en direct</button>
+      <button class="chip" data-v="prepare">J'ai besoin de préparer avant</button>
+      <button class="chip" data-v="discret">Je préfère commencer discrètement</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. EN CE MOMENT : à chaque session -->
+<div class="card" id="nowCard">
+  <h2 class="step-title" id="nowTitle">2. En ce moment</h2>
+  <p class="step-sub">Ces questions changent d'une session à l'autre.</p>
+
+  <div class="q" data-q="enjeu">
+    <label class="title">Quelles sont vos préoccupations du moment ?</label>
+    <p class="hint">Plusieurs choix possibles. Cochez-en une à trois pour des challenges bien ciblés.</p>
+    <div class="chips">
+      <button class="chip" data-v="changement">Conduire un changement</button>
+      <button class="chip" data-v="mobiliser">Mobiliser, redonner de l'élan</button>
+      <button class="chip" data-v="cooperation">Faire coopérer, apaiser des tensions</button>
+      <button class="chip" data-v="recadrer">Recadrer un comportement</button>
+      <button class="chip" data-v="pression">Mieux gérer ma pression</button>
+      <button class="chip" data-v="echeance">Préparer une échéance clé</button>
+      <button class="chip" data-v="posture">Faire évoluer ma posture</button>
+    </div>
+  </div>
+
+  <div class="q" data-q="situations">
+    <label class="title">Où pourriez-vous expérimenter dans les prochaines semaines ?</label>
+    <p class="hint">Plusieurs choix possibles.</p>
+    <div class="chips">
+      <button class="chip" data-v="reunion">Réunions d'équipe</button>
+      <button class="chip" data-v="individuel">Entretiens individuels</button>
+      <button class="chip" data-v="discours">Prise de parole, briefing</button>
+      <button class="chip" data-v="debrief">Bilans, débriefs</button>
+      <button class="chip" data-v="pression">Moments de forte pression</button>
+      <button class="chip" data-v="evenement">Événement, compétition, échéance</button>
+    </div>
+  </div>
+
+  <div class="q">
+    <label class="title" for="terrain">Décrivez en une phrase une situation où vous aimeriez progresser <span style="font-weight:400;color:var(--muted)">(facultatif)</span></label>
+    <input type="text" id="terrain" placeholder="Ex. la réunion du lundi où l'équipe reste silencieuse">
+  </div>
+
+  <div class="q" data-q="temps" data-single>
+    <label class="title">Combien de temps pouvez-vous consacrer à chaque challenge ?</label>
+    <div class="chips">
+      <button class="chip" data-v="30">30 minutes</button>
+      <button class="chip" data-v="60">1 heure</button>
+      <button class="chip" data-v="120">2 heures ou plus</button>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="sessCard">
+  <h2 class="step-title" id="sessTitle">3. La session que vous venez de suivre</h2>
+  <div class="sessions" id="sessions" style="margin-top:12px">
+    <button class="session" data-s="10"><b>Module 1 · 23 novembre</b><span>Management des équipes et efficacité collective · l'approche Belbin · David Abonneau</span></button>
+  </div>
+</div>
+
+<button class="main" id="go">Découvrir mes 2 challenges</button>
+<div class="err" id="err"></div>
+<div class="card tips" id="lockNote" style="display:none"><p style="margin:0">📌 Vos challenges en cours sont affichés ci-dessous. De nouveaux challenges vous seront proposés une fois leur auto-évaluation terminée.</p></div>
+
+<div id="result">
+  <div class="res-head">
+    <h2 id="resTitle">Vos challenges</h2>
+    <p id="resSub"></p>
+  </div>
+  <div id="cards"></div>
+  <div id="statusBox"></div>
+  <div class="actions">
+    <a class="full mailbtn" id="commitBtn" href="mailto:christophe.massina@ffjudo.com" target="_blank" rel="noopener" style="background:var(--navy)">✓ Je relève ces 2 challenges</a>
+    <button id="copy">Copier mes challenges</button>
+    <button id="other">Proposer d'autres challenges</button>
+    <a class="full mailbtn" id="mailEval" href="mailto:christophe.massina@ffjudo.com" target="_blank" rel="noopener">✉ Envoyer mon auto-évaluation à l'équipe pédagogique</a>
+    <button class="full" id="copyEval">Copier mon auto-évaluation</button>
+    <button class="full" id="restart">Modifier mes réponses</button>
+  </div>
+  <div class="toast" id="toast"></div>
+  <div id="commitNote"></div>
+  <div id="mailHelp" class="card tips" style="display:none;margin-top:12px">
+    <h4>Votre messagerie ne s'est pas ouverte ?</h4>
+    <p style="margin:0 0 8px">Votre auto-évaluation est <b>déjà copiée</b>. Ouvrez votre messagerie, créez un e-mail à <b>christophe.massina@ffjudo.com</b> et collez le texte. Vous pouvez aussi le sélectionner ci-dessous.</p>
+    <textarea id="mailTxt" readonly style="width:100%;min-height:160px;padding:10px;border:1px solid var(--line);border-radius:10px;font:13px/1.45 Inter,sans-serif;background:#fff"></textarea>
+  </div>
+  <p class="privacy">Une fois vos challenges réalisés et évalués, envoyez votre auto-évaluation : elle s'ouvre dans votre messagerie, prête à partir vers l'équipe pédagogique. Si votre messagerie ne s'ouvre pas, copiez-la et envoyez-la à <b>christophe.massina@ffjudo.com</b>.<br><br>Votre profil, vos challenges et vos auto-évaluations sont enregistrés uniquement dans le navigateur de cet appareil. Rien n'est transmis sans votre envoi.</p>
+</div>
+
+<div style="text-align:center;margin-top:24px">
+  <button id="wipeAsk" style="background:none;border:0;color:var(--muted);text-decoration:underline;font:13px Inter,sans-serif;cursor:pointer">Effacer mes données sur cet appareil</button>
+  <div id="wipeBox" style="display:none;margin-top:8px;font-size:14px">Tout effacer (profil, challenges, auto-évaluations, bilan) ?
+    <button id="wipeYes" style="margin-left:6px;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer">Oui, effacer</button>
+    <button id="wipeNo" style="margin-left:4px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:13px Inter,sans-serif;cursor:pointer">Annuler</button></div>
+</div>
+<footer>Executive Master Management et Coaching « Piloter la Haute Performance » · Université Paris Dauphine-PSL × Dojo Academy</footer>
+</div>
+
+<script>
+/* ---------- Lexique selon l'univers ---------- */
+const LEX = {
+  entreprise:{exres:"« ce dossier nous fait gagner un client important »",exmet:"« voici les trois étapes du dossier »",exrel:"« l'équipe compte sur toi »",monequipe:"mon équipe",equipe:"votre équipe",membres:"vos collaborateurs",membre:"un collaborateur",reunion:"réunion d'équipe",seance:"réunion"},
+  sport:{exres:"« tu progresses sur ta vitesse »",exmet:"« voici les trois étapes de l'exercice »",exrel:"« le groupe compte sur toi »",monequipe:"mon groupe",equipe:"votre groupe",membres:"vos athlètes",membre:"un athlète",reunion:"réunion de groupe ou séance",seance:"séance"},
+  institution:{exres:"« cette action fait avancer notre projet »",exmet:"« voici les trois étapes à suivre »",exrel:"« l'équipe compte sur toi »",monequipe:"mon équipe",equipe:"votre équipe",membres:"les membres de votre équipe",membre:"un membre de votre équipe",reunion:"réunion d'équipe",seance:"réunion"}
+};
+const LEX_SANS_EQUIPE = {membre:"un collègue ou un interlocuteur régulier",membres:"vos interlocuteurs réguliers",equipe:"votre collectif (projet, association, groupe de travail)",monequipe:"mon collectif"};
+const LIB = {
+  contexte:{entreprise:"entreprise",sport:"sport",institution:"fédération, collectivité ou association"},
+  equipe:{"0":"sans équipe managée",petite:"1 à 5 personnes",moyenne:"6 à 15 personnes",grande:"plus de 15 personnes"},
+  profil:{passionne:"profil passionné",competiteur:"profil compétiteur",structure:"profil structuré",stratege:"profil stratège",nsp:""}
+};
+const ENJEU_LIB = {changement:"conduire un changement",mobiliser:"mobiliser et redonner de l'élan",cooperation:"faire coopérer et apaiser des tensions",recadrer:"recadrer un comportement",pression:"mieux gérer votre pression",echeance:"préparer une échéance clé",posture:"faire évoluer votre posture"};
+const DEV_LIB = {ecoute:"l'écoute et le questionnement",affirmation:"l'affirmation et la fermeté",emotions:"la gestion des émotions",parole:"la prise de parole",sens:"le sens donné à l'action",deleguer:"la responsabilisation de l'équipe"};
+
+/* Familles de compétences travaillées par chaque challenge */
+const DEV = {
+  ecoute:["s1-basse","s1-valeur-autre","s1-ccc","s1-dilts","s2-rumeur","s2-recadrage","s2-mobilisation","s2-resoudre"],
+  affirmation:["s2-cnv","s2-choisir","s2-recadrage","s2-vertu","s1-croyance"],
+  emotions:["s1-asso","s1-tigre","s1-scan","s1-at","s1-croyance"],
+  parole:["s2-discours","s2-vertu","s1-asso"],
+  sens:["s1-valeur","s1-valeur-autre","s2-valeurs","s2-discours","s2-objectif","s2-mobilisation"],
+  deleguer:["s2-rituel","s2-objectif","s1-boussole","s1-boucle","s2-reconnaitre","s2-resoudre","m1-cartographie","m1-confier","m1-phase","m1-situationnel","m1-style","m1-coordinateur","m1-reunion"]
+};
+DEV.ecoute.push("m1-role","m1-tension","m1-langage","m1-grille","m1-recadrer");
+DEV.affirmation.push("m1-coordinateur","m1-situationnel","m1-recadrer");
+DEV.emotions.push("m1-faiblesse");
+DEV.parole.push("m1-langage");
+DEV.sens.push("m1-phase");
+const SESSION_LIB = {10:"Module 1 · Management des équipes et efficacité collective",1:"Bloc 2 · Session 1",2:"Bloc 2 · Session 2"};
+const famillesDe = id => Object.keys(DEV).filter(k=>DEV[k].includes(id));
+const EXPOSES = ["s2-mobilisation","s2-discours","s2-resoudre","s2-objectif","m1-reunion"];
+const TIPS_PROFIL = {
+  passionne:"Profil passionné : reliez chaque challenge à un objectif collectif précis et fixez-vous un indicateur simple pour mesurer votre progression.",
+  competiteur:"Profil compétiteur : canalisez votre intensité. Pendant les challenges, observez l'énergie de l'équipe autant que la vôtre, pour ne pas la mettre en surrégime.",
+  structure:"Profil structuré : laissez une part d'imprévu. Ne cherchez pas à tout contrôler pendant l'expérimentation, c'est souvent là que l'outil révèle son intérêt.",
+  stratege:"Profil stratège : dissociez votre valeur personnelle du résultat de l'expérimentation, et autorisez-vous à y prendre du plaisir."
+};
+const TIPS_EXP = {
+  debut:"Pour un premier essai, choisissez une situation à enjeu modéré : vous pourrez vous concentrer sur l'outil plutôt que sur le résultat.",
+  confirme:"Choisissez une situation que vous connaissez bien : la comparaison avec votre façon habituelle de faire sera plus parlante.",
+  expert:"Choisissez une situation où vos habitudes sont bien installées : c'est là que l'outil vous fera le plus progresser."
+};
+const TIPS_RAPPORT = {
+  direct:"Vous aimez tester en direct : prenez quand même 5 minutes après chaque essai pour noter ce que vous avez observé.",
+  prepare:"Vous avez besoin de préparer : écrivez vos premières phrases ou questions à l'avance, puis autorisez-vous à vous en détacher.",
+  discret:"Vous préférez commencer discrètement : démarrez par le challenge sur vous, puis testez l'autre avec une seule personne de confiance avant d'aller plus loin."
+};
+
+/* ---------- Banque de challenges ---------- */
+const BANK = [
+/* ===== MODULE 1 · Abonneau · Belbin ===== */
+{id:"m1-role",s:10,type:"soi",needsTeam:false,duree:30,enjeux:["posture","cooperation"],sit:["reunion","individuel"],
+ aide:"roles",
+ titre:"Découvrir mes rôles Belbin : ceux que je prends, ceux que j'évite",
+ outil:"Les 9 rôles Belbin",
+ pourquoi:"Dans un groupe, chacun prend spontanément certains rôles et en laisse d'autres. Les connaître, c'est savoir ce que vous apportez au collectif et ce dont vous avez besoin chez les autres.",
+ mission:[
+  "Lisez l'aide-mémoire des 9 rôles ci-dessous.",
+  "Repensez à trois situations de travail récentes : une réunion, un projet, un moment difficile. Pour chacune, notez le rôle que vous avez réellement tenu, pas celui que vous auriez aimé tenir.",
+  "Notez chacun des 9 rôles de 1 (pas du tout moi) à 5 (tout à fait moi). Entourez vos deux rôles les mieux notés et vos deux moins bien notés.",
+  "Montrez l'aide-mémoire à deux personnes qui travaillent avec vous et demandez-leur : « Lesquels de ces rôles me vois-tu tenir ? »",
+  "Comparez leurs réponses avec vos notes : écrivez un point sur lequel vous êtes d'accord et un point sur lequel vous ne l'êtes pas."],
+ critere:"Vous avez établi votre classement et l'avez comparé avec le regard d'au moins deux personnes.",
+ debrief:"Quelle différence entre votre regard et celui des autres vous a le plus appris ?"},
+
+{id:"m1-faiblesse",s:10,type:"soi",needsTeam:false,duree:30,enjeux:["posture","pression"],sit:["pression","reunion"],
+ titre:"Corriger le défaut de ma qualité principale",
+ outil:"Rôles Belbin · chaque qualité a son défaut",
+ pourquoi:"Chaque rôle Belbin a une qualité et le défaut qui va avec. Par exemple, le propulseur fait avancer le groupe, mais il peut brusquer les autres. L'objectif n'est pas de perdre votre qualité, mais d'éviter que son défaut vous coûte.",
+ aide:"defauts",
+ mission:[
+  "Dans l'aide-mémoire ci-dessous, choisissez le rôle qui vous ressemble le plus et lisez son défaut.",
+  "Demandez-vous honnêtement : est-ce que cela m'arrive ? Si oui, notez un exemple récent et ce qu'il a provoqué (une tension, un retard, une décision ratée…).",
+  "Écrivez une règle simple pour éviter ce défaut. Exemples : « avant de décider, je demande l'avis d'au moins une personne » pour un propulseur, « je fixe une date de fin et je m'y tiens » pour un finisseur.",
+  "Dans les 15 jours, appliquez cette règle chaque fois que la situation se présente, au moins deux fois.",
+  "Après chaque fois, notez en une phrase ce qui s'est passé de différent."],
+ critere:"Vous avez écrit votre règle et l'avez appliquée au moins deux fois.",
+ debrief:"Votre règle vous a-t-elle fait perdre votre qualité, ou l'a-t-elle rendue plus efficace ?"},
+
+{id:"m1-grille",s:10,type:"soi",needsTeam:false,duree:30,enjeux:["posture","cooperation","recadrer"],sit:["reunion","individuel"],
+ aide:"roles",
+ titre:"Me passer à la grille d'analyse du rôle",
+ outil:"Grille d'analyse du rôle : Qui ? Avec qui ? Contre qui ? Quoi ? Comment ? Quand ?",
+ pourquoi:"En cours, chaque rôle a été analysé avec six questions : Qui ? Avec qui ? Contre qui ? Quoi ? Comment ? Quand ? Vous les appliquer vous aide à comprendre avec qui vous travaillez bien, qui vous agace, et dans quelles conditions vous donnez le meilleur.",
+ mission:[
+  "Choisissez dans l'aide-mémoire le rôle qui vous ressemble le plus. Sur une feuille, répondez aux questions suivantes en une ou deux phrases chacune.",
+  "Qui suis-je ? Trois comportements que les autres remarquent chez moi.",
+  "Avec qui je travaille bien ? Une personne, et le rôle qu'elle tient. Avec qui ça frotte ? Une personne, et le rôle qu'elle tient.",
+  "Quoi, comment, quand ? Les tâches où je suis le plus utile, ce qui me motive, et l'étape d'un projet où je suis le plus à l'aise (le lancement, l'organisation, la finition…).",
+  "Revenez à la personne avec qui ça frotte. Décidez d'un seul changement de votre côté (lui parler autrement, lui confier une tâche qui correspond à son rôle, prévoir un moment d'échange) et faites-le dans les 15 jours."],
+ critere:"Les six questions ont une réponse, et vous avez testé un changement avec la personne avec qui ça frotte.",
+ debrief:"La grille a-t-elle changé votre regard sur la personne avec qui ça frotte ?"},
+
+{id:"m1-cartographie",s:10,type:"collectif",needsTeam:true,duree:60,enjeux:["cooperation","mobiliser","changement"],sit:["reunion","individuel"],
+ aide:"roles",
+ titre:"Cartographier les rôles Belbin de {monequipe}",
+ outil:"Les 9 rôles Belbin",
+ pourquoi:"Une équipe performante n'est pas une équipe de profils identiques : c'est un ensemble de rôles complémentaires. Savoir qui tient quel rôle permet de voir ce qui manque.",
+ mission:[
+  "Sur une feuille, faites un tableau à deux colonnes : à gauche le nom des personnes de {equipe}, à droite leur rôle.",
+  "Pour chaque personne, demandez-vous de quoi elle parle le plus spontanément : des résultats et des décisions, des procédures et de l'organisation, des personnes et de l'ambiance, ou des projets et des nouveautés. C'est un premier indice.",
+  "Avec cet indice et ce que vous observez au quotidien, inscrivez un ou deux rôles pour chaque personne, en vous aidant de l'aide-mémoire ci-dessous.",
+  "Relisez le tableau : quels rôles reviennent plusieurs fois ? Lesquels n'apparaissent jamais ?",
+  "Prenez un rôle qui n'apparaît jamais. Notez une difficulté qu'il pourrait expliquer (par exemple : sans finisseur, les projets traînent en fin de course). Puis choisissez une action : confier ce rôle à quelqu'un, le prendre vous-même, ou faire appel à une personne extérieure."],
+ critere:"Votre cartographie fait apparaître au moins un rôle manquant et une action pour le compenser.",
+ debrief:"Le rôle manquant explique-t-il une difficulté récurrente de votre équipe ?"},
+
+{id:"m1-confier",s:10,type:"collectif",needsTeam:true,duree:60,enjeux:["mobiliser","echeance","cooperation"],sit:["individuel"],
+ aide:"roles",
+ titre:"Confier une mission adaptée au rôle de quelqu'un",
+ outil:"Grille d'analyse du rôle : Qui ? Avec qui ? Contre qui ? Quoi ? Comment ? Quand ?",
+ pourquoi:"Une mission engage davantage quand elle correspond au rôle naturel de la personne : on ne confie pas une relecture minutieuse à un propulseur, ni le lancement d'un projet à un finisseur.",
+ mission:[
+  "Choisissez {membre} et une mission que vous devez lui confier dans les 15 prochains jours.",
+  "À l'aide de l'aide-mémoire ci-dessous, identifiez le rôle qui lui ressemble le plus.",
+  "Répondez pour cette personne aux six questions vues en cours : qui est-elle ? Avec qui travaille-t-elle bien ? Avec qui ça frotte ? Quelles tâches lui conviennent ? Qu'est-ce qui la motive ? À quelle étape d'un projet est-elle la plus utile ?",
+  "Ajustez la mission à ses réponses. Exemples : lui demander des idées si c'est un concepteur, lui faire bâtir le plan d'action si c'est un organisateur, lui confier la vérification finale si c'est un finisseur.",
+  "Présentez-lui la mission en lui expliquant pourquoi vous avez pensé à elle, et fixez ensemble une date pour faire le point."],
+ critere:"La mission a été confiée en expliquant le choix, et le point d'étape a eu lieu.",
+ debrief:"Qu'est-ce que la grille vous a fait prendre en compte que vous auriez oublié ?"},
+
+{id:"m1-phase",s:10,type:"collectif",needsTeam:true,duree:60,enjeux:["echeance","changement","mobiliser"],sit:["reunion","evenement"],
+ aide:"phases",
+ titre:"Mettre les bons rôles au bon moment du projet",
+ outil:"Phases d'un projet et rôles Belbin (tableau de synthèse du cours)",
+ pourquoi:"Chaque étape d'un projet a besoin de rôles différents : un propulseur pour lancer, un concepteur pour trouver des idées, un organisateur pour planifier, un finisseur pour terminer.",
+ mission:[
+  "Choisissez un projet en cours dans {equipe}.",
+  "Dans l'aide-mémoire ci-dessous, repérez l'étape où en est le projet et le rôle utile à cette étape.",
+  "Posez-vous la question : quelqu'un tient-il vraiment ce rôle aujourd'hui ? Si oui, qui ?",
+  "Si personne ne le tient, confiez-le à la personne la mieux placée, ou prenez-le vous-même le temps de cette étape.",
+  "Regardez l'étape suivante dans l'aide-mémoire : notez le rôle qu'il faudra et qui pourra le tenir, pour l'annoncer à l'avance."],
+ critere:"Une responsabilité a été confiée ou ajustée en fonction de l'étape du projet.",
+ debrief:"Votre projet bloquait-il parce qu'il manquait le bon rôle au bon moment ?"},
+
+{id:"m1-langage",s:10,type:"collectif",needsTeam:false,ctx:["sport","entraineur","accompagnant","formateur"],duree:30,enjeux:["mobiliser","cooperation"],sit:["individuel","discours","evenement"],
+ titre:"Parler la langue de chaque personne",
+ outil:"Rôles Belbin · de quoi parlent-ils, comment apparaissent-ils ?",
+ pourquoi:"Une même consigne ne touche pas tout le monde de la même façon. Certains réagissent aux résultats, d'autres à la méthode, à la relation ou à la nouveauté. Parler la langue de l'autre, c'est être entendu du premier coup.",
+ mission:[
+  "Parmi {membres}, choisissez-en trois aux profils différents.",
+  "Pour chacune, repérez ce qui la fait le plus réagir : les résultats et les objectifs, le plan et la méthode, la relation et l'ambiance du groupe, ou la nouveauté et le défi. Un indice : ce dont elle parle le plus spontanément.",
+  "Choisissez un message que vous devez leur transmettre cette semaine : une consigne, un changement, un objectif.",
+  "Écrivez-le trois fois, une version par personne, avec les mots qui la font réagir. Exemple : {exres} pour celle qui réagit aux résultats, {exmet} pour celle qui réagit à la méthode, {exrel} pour celle qui réagit à la relation.",
+  "Transmettez chaque version, puis notez la réaction de chacun : qui a adhéré tout de suite, qui a posé des questions, qui a résisté ?"],
+ critere:"Le même message a été reformulé et transmis de trois façons différentes, et vous avez noté les réactions.",
+ debrief:"Quelle langue vous est la moins naturelle, et avec qui cela vous joue-t-il des tours ?"},
+
+{id:"m1-recadrer",s:10,type:"collectif",needsTeam:false,ctx:["sport","entraineur","accompagnant","formateur"],duree:30,enjeux:["recadrer","cooperation"],sit:["individuel"],
+ aide:"defauts",
+ titre:"Recadrer en tenant compte du rôle de la personne",
+ outil:"Grille d'analyse du rôle · Comment le reconnaître ? Comment le recadrer ?",
+ pourquoi:"Un recadrage passe mieux quand il tient compte du rôle de la personne : on ne recadre pas de la même façon un propulseur qui bouscule le groupe et un équipier qui n'ose pas dire non.",
+ mission:[
+  "Choisissez {membre} dont un comportement pose problème en ce moment.",
+  "Dans l'aide-mémoire ci-dessous, trouvez le rôle qui lui ressemble le plus et lisez son défaut.",
+  "Vérifiez si le comportement à recadrer correspond à ce défaut. Exemples : un propulseur qui bouscule les autres, un spécialiste qui ne s'intéresse qu'à sa partie, un équipier qui ne dit jamais non.",
+  "Préparez votre phrase d'ouverture en trois temps : ce que son rôle apporte au groupe (« ton énergie fait avancer tout le monde »), le fait précis sans jugement (« hier, tu as coupé la parole trois fois pendant le débrief »), puis ce que vous attendez (« je te demande de laisser chacun finir »).",
+  "Menez l'échange en tête-à-tête, puis observez pendant une semaine si le comportement change."],
+ critere:"Le recadrage a commencé par l'apport de son rôle, s'est appuyé sur un fait précis, et vous avez observé l'effet pendant une semaine.",
+ debrief:"Le fait de partir de son rôle a-t-il changé la façon dont la personne a reçu le recadrage ?"},
+
+/* ===== SESSION 1 · Bel Legroux / Pilat ===== */
+{id:"s1-scan",s:1,type:"soi",needsTeam:false,duree:30,enjeux:["pression","echeance","posture"],sit:["pression","evenement"],
+ titre:"Scanner ma performance mentale avant un moment clé",
+ outil:"Modèle croyances → pensées → émotions → sensations · 6 dimensions de la performance mentale",
+ pourquoi:"Remplacer le vague « c'est mental » par un diagnostic précis, pour choisir le bon levier au lieu de subir.",
+ mission:[
+  "Repérez un moment à enjeu dans les 15 prochains jours (présentation, arbitrage, échéance, compétition).",
+  "La veille, notez en 5 minutes ce qui se passe chez vous à chacun des quatre niveaux : croyances, pensées, émotions, sensations.",
+  "Parmi les 6 dimensions (estime, énergie, émotion, fixation d'objectif, motivation, concentration), identifiez la dimension prioritaire.",
+  "Choisissez une seule action ciblée sur cette dimension et appliquez-la avant le moment clé.",
+  "Le soir même, notez ce qui a changé par rapport à d'habitude."],
+ critere:"Vous avez nommé une dimension prioritaire et testé une action ciblée, plutôt qu'un conseil général.",
+ debrief:"Quelle dimension était réellement en jeu, et était-ce celle que vous auriez devinée au départ ?"},
+
+{id:"s1-asso",s:1,type:"soi",needsTeam:false,duree:30,enjeux:["pression","echeance"],sit:["pression","evenement","discours"],
+ titre:"Alterner associé et dissocié pour reprendre la main",
+ outil:"Autohypnose · positions associée / dissociée",
+ pourquoi:"Avoir le choix entre vivre une émotion et l'observer : c'est ce qui permet de rester stable et rassurant sous pression.",
+ mission:[
+  "Pratiquez l'alternance associé / dissocié 5 minutes, trois fois dans la semaine, dans un endroit calme.",
+  "Choisissez ensuite une situation tendue à venir (réunion difficile, prise de parole, décision délicate).",
+  "Juste avant, prenez 2 minutes : revivez-la en position associée, puis regardez-la de l'extérieur en position dissociée.",
+  "Pendant la situation, si l'émotion monte, repassez mentalement en position observateur quelques secondes.",
+  "Notez juste après votre niveau de tension (de 1 à 10) et comparez avec une situation similaire passée."],
+ critere:"Vous avez utilisé au moins une fois la dissociation en situation réelle, pas seulement à l'entraînement.",
+ debrief:"Qu'est-ce que la position d'observateur vous a permis de voir ou de décider ?"},
+
+{id:"s1-tigre",s:1,type:"soi",needsTeam:false,duree:30,enjeux:["pression","echeance"],sit:["pression","evenement"],
+ titre:"L'Œil du tigre sur un trajet",
+ outil:"Autohypnose · technique de l'Œil du tigre (yeux ouverts, en mouvement)",
+ pourquoi:"Disposer d'un outil discret, utilisable partout, pour ralentir le flot de pensées avant d'agir.",
+ mission:[
+  "Pratiquez l'Œil du tigre trois fois cette semaine pendant un trajet à pied, une course ou une marche de 10 minutes.",
+  "Observez à quel moment les pensées ralentissent, puis s'arrêtent.",
+  "Réduisez progressivement le temps nécessaire pour entrer dans l'état.",
+  "Utilisez-le ensuite 2 minutes avant un moment exigeant de votre agenda.",
+  "Notez l'effet sur votre concentration au début de ce moment."],
+ critere:"Vous savez entrer dans l'état en moins de 2 minutes et vous l'avez utilisé avant un vrai moment d'enjeu.",
+ debrief:"Dans quelles situations de votre quotidien cet outil serait-il le plus utile ?"},
+
+{id:"s1-valeur",s:1,type:"soi",needsTeam:false,duree:30,enjeux:["echeance","mobiliser","posture"],sit:["individuel","evenement"],
+ titre:"Relier mon objectif à une valeur forte",
+ outil:"Objectif stratégique · questionnement vers la valeur la plus haute",
+ pourquoi:"Un objectif n'engage que s'il est relié à ce qui compte vraiment. C'est vrai pour vous avant de l'être pour les autres.",
+ mission:[
+  "Écrivez en une phrase l'objectif professionnel principal de vos trois prochains mois.",
+  "Posez-vous successivement, par écrit : « En quoi est-ce important pour moi ? », « Quelle est l'intention positive de ce but ? », « Quelle est ma motivation ? », « Qu'est-ce que cela va me permettre ? »",
+  "Répétez la dernière question sur chaque réponse jusqu'à atteindre une valeur qui ne se discute plus.",
+  "Reformulez votre objectif en y intégrant cette valeur.",
+  "Relisez cette formulation avant chaque décision importante de la semaine."],
+ critere:"Votre objectif reformulé contient explicitement la valeur, et vous l'avez relu au moins trois fois.",
+ debrief:"La valeur trouvée vous a-t-elle surpris ? Change-t-elle votre façon de prioriser ?"},
+
+{id:"s1-valeur-autre",s:1,type:"collectif",needsTeam:false,duree:60,enjeux:["mobiliser","echeance"],sit:["individuel"],
+ titre:"Faire trouver la valeur derrière l'objectif",
+ outil:"Objectif stratégique · questionnement en position basse",
+ pourquoi:"Aider l'autre à relier son objectif à une valeur forte augmente son engagement sans que vous ayez à pousser.",
+ mission:[
+  "Choisissez {membre} qui a un objectif à atteindre dans les semaines à venir.",
+  "Lors d'un échange individuel de 20 à 30 minutes, faites-lui résumer son objectif.",
+  "Posez les quatre questions : importance, intention positive, motivation, ce que cela va permettre. Relancez jusqu'à la valeur la plus haute.",
+  "Ne proposez aucune réponse : reformulez seulement ce que vous entendez.",
+  "Terminez en lui demandant de reformuler l'objectif avec ses propres mots et la valeur trouvée."],
+ critere:"La personne a formulé elle-même sa valeur, et vous avez parlé nettement moins qu'elle.",
+ debrief:"Qu'avez-vous observé chez elle au moment où la valeur est apparue ?"},
+
+{id:"s1-basse",s:1,type:"collectif",needsTeam:false,duree:30,enjeux:["posture","recadrer","cooperation"],sit:["individuel","reunion"],
+ titre:"Tenir la position basse pendant un échange",
+ outil:"Posture haute / posture basse",
+ pourquoi:"La position haute déclenche des défenses. La position basse guide l'autre vers sa propre solution.",
+ mission:[
+  "Choisissez un échange à venir où vous avez spontanément tendance à donner la solution.",
+  "Fixez-vous une règle : au moins trois questions avant toute proposition de votre part.",
+  "Pendant l'échange, repérez les moments où vous basculez en position haute (affirmer, conseiller, conclure à la place de l'autre).",
+  "Juste après, notez ces moments et ce qui les a déclenchés.",
+  "Recommencez lors d'un deuxième échange en anticipant ces déclencheurs."],
+ critere:"Vous avez repéré vos déclencheurs de position haute et réduit leur nombre lors du deuxième échange.",
+ debrief:"Qu'est-ce que l'autre a trouvé seul, que vous lui auriez donné d'habitude ?"},
+
+{id:"s1-dilts",s:1,type:"soi",needsTeam:false,duree:60,enjeux:["posture","mobiliser"],sit:["reunion","individuel"],
+ titre:"Cartographier mes postures sur une semaine",
+ outil:"Les 6 postures du coach (R. Dilts)",
+ pourquoi:"Prendre conscience de la posture que vous adoptez par défaut, et de celle dont l'autre avait réellement besoin.",
+ mission:[
+  "Pendant une semaine, notez chaque soir trois interactions marquantes avec {membres}.",
+  "Pour chacune, identifiez la posture adoptée : guide, coach, enseignant, mentor, sponsor ou éveilleur.",
+  "Demandez-vous à chaque fois quelle posture aurait été la plus utile pour la personne.",
+  "Repérez votre posture refuge et celle que vous n'utilisez presque jamais.",
+  "Choisissez une interaction de la semaine suivante pour essayer volontairement la posture la moins utilisée."],
+ critere:"Vous avez identifié votre posture refuge et testé une fois une posture inhabituelle.",
+ debrief:"Quelle posture vous manque le plus aujourd'hui, et qu'est-ce qui vous retient de l'utiliser ?"},
+
+{id:"s1-at",s:1,type:"collectif",needsTeam:false,duree:60,enjeux:["cooperation","recadrer","changement"],sit:["individuel","reunion"],
+ titre:"Désamorcer une tension avec l'analyse transactionnelle",
+ outil:"Analyse transactionnelle · états du Moi Parent, Adulte, Enfant",
+ pourquoi:"Lire l'état du Moi en jeu permet de sortir d'un échange qui tourne en boucle.",
+ mission:[
+  "Choisissez un échange récent ou récurrent qui s'est tendu.",
+  "Écrivez les phrases clés de chacun et identifiez l'état du Moi en jeu : Parent normatif ou nourricier, Adulte, Enfant soumis, rebelle ou libre.",
+  "Repérez à quel moment la transaction s'est croisée.",
+  "Préparez deux ou trois formulations depuis l'état Adulte : factuelles, ici et maintenant.",
+  "Utilisez-les lors du prochain échange et observez la réponse."],
+ critere:"Vous avez nommé la transaction croisée et répondu au moins une fois depuis l'Adulte en situation réelle.",
+ debrief:"Dans quel état du Moi basculez-vous le plus facilement quand la tension monte ?"},
+
+{id:"s1-boussole",s:1,type:"collectif",needsTeam:true,duree:60,enjeux:["mobiliser","posture"],sit:["individuel","reunion"],
+ titre:"Parler à chacun selon son moteur",
+ outil:"Boussole d'investissement · transposition au management",
+ pourquoi:"Un même message ne mobilise pas de la même manière une personne centrée sur la mission et une autre centrée sur le résultat.",
+ mission:[
+  "Situez-vous d'abord sur la boussole : manager passionné, compétiteur, structuré ou stratège.",
+  "Choisissez trois personnes de {equipe} et situez chacune sur la grille à partir de faits observés.",
+  "Pour chacune, notez le levier d'engagement le plus probable.",
+  "Adaptez un message réel de la semaine (demande, retour, encouragement) à ce levier.",
+  "Observez la réaction et comparez avec vos messages habituels."],
+ critere:"Vous avez adapté au moins un message réel à trois profils différents.",
+ debrief:"Votre propre profil vous pousse-t-il à parler à tout le monde comme à vous-même ?"},
+
+{id:"s1-croyance",s:1,type:"soi",needsTeam:false,duree:60,enjeux:["posture","pression","changement"],sit:["pression","discours"],
+ titre:"Transformer une croyance limitante",
+ outil:"Piloter ses croyances · cycle croyances → pensées → émotions → sensations",
+ pourquoi:"La cause d'un blocage est souvent une croyance anticipée, pas la situation elle-même.",
+ mission:[
+  "Identifiez une situation professionnelle que vous redoutez ou évitez.",
+  "Remontez le cycle : quelle sensation, quelle émotion, quelle pensée, et finalement quelle croyance ?",
+  "Formulez la croyance en une phrase (« Je ne suis pas légitime pour… », « Si je… alors… »).",
+  "Écrivez la conviction que vous aimeriez avoir à la place.",
+  "Choisissez une action concrète cohérente avec cette nouvelle conviction et réalisez-la dans les 15 jours."],
+ critere:"Vous avez écrit la croyance et sa conviction alternative, et agi au moins une fois en accord avec la seconde.",
+ debrief:"Qu'est-ce que l'action a confirmé ou infirmé de votre croyance de départ ?"},
+
+{id:"s1-boucle",s:1,type:"collectif",needsTeam:true,duree:60,enjeux:["mobiliser","echeance"],sit:["reunion","debrief"],
+ titre:"Relancer la boucle envie · implication · satisfaction",
+ outil:"Motivation vs discipline",
+ pourquoi:"La motivation est une conséquence. On agit sur l'envie, l'implication et la satisfaction, et la discipline maintient la boucle.",
+ mission:[
+  "Choisissez un projet ou un objectif où l'énergie de {equipe} faiblit.",
+  "Pour chacun des trois leviers, notez ce qui fonctionne et ce qui manque.",
+  "Identifiez le levier le plus faible et décidez d'une action ciblée (donner du choix, rendre visible un progrès, célébrer une étape…).",
+  "Mettez en place un rituel simple qui maintient la boucle quand l'envie baisse.",
+  "Faites le point en {seance} au bout de deux semaines."],
+ critere:"Une action ciblée sur le levier le plus faible et un rituel ont été testés.",
+ debrief:"Quel levier aviez-vous tendance à négliger ?"},
+
+{id:"s1-ccc",s:1,type:"collectif",needsTeam:false,duree:60,enjeux:["echeance","pression","mobiliser"],sit:["evenement","individuel"],
+ titre:"Confiance, motivation ou combativité ?",
+ outil:"Outils pour l'attention et le stress · trois notions à différencier",
+ pourquoi:"Confondre ces trois notions mène à une mauvaise intervention. Les distinguer permet d'agir avec précision.",
+ mission:[
+  "Avant une échéance, choisissez {membre} qui doit y être performant.",
+  "En échange individuel, explorez les trois notions : « Sais-tu que tu peux ? » (confiance), « Est-ce que ça te fait vibrer ? » (motivation), « Es-tu prêt à t'impliquer pleinement ? » (combativité).",
+  "Identifiez laquelle des trois est la plus fragile.",
+  "Adaptez votre intervention à cette notion, et proposez un temps de respiration ciblée pour la concentration.",
+  "Débriefez avec la personne après l'échéance."],
+ critere:"Vous avez distingué explicitement les trois notions et adapté votre intervention à la plus fragile.",
+ debrief:"Votre intuition de départ correspondait-elle au diagnostic ?"},
+
+/* ===== SESSION 2 · Méseguer ===== */
+{id:"s2-mobilisation",s:2,type:"collectif",needsTeam:true,duree:120,enjeux:["changement","mobiliser"],sit:["reunion"],
+ titre:"Animer un diagnostic de mobilisation",
+ outil:"Le changement · diagnostic de mobilisation en 6 temps",
+ pourquoi:"Laisser s'exprimer les inquiétudes dans un cadre stable fait passer d'une résistance subie à un engagement construit.",
+ mission:[
+  "Choisissez un changement en cours ou à venir qui concerne {equipe}.",
+  "Préparez la séquence : cap non négociable, inquiétudes, points positifs, ce qu'il faut préserver, ce qu'il faut éviter, puis clarification et engagement.",
+  "Animez-la en {reunion} (45 minutes à 1 heure), en écrivant les réponses à la vue de tous.",
+  "Ne minimisez aucune inquiétude : reformulez-les.",
+  "Terminez par ce qui est négociable, qui fait quoi et les prochaines étapes datées."],
+ critere:"Les six temps ont été parcourus et la séance se termine sur des engagements datés.",
+ debrief:"Qu'est-ce que l'équipe tient à préserver que vous n'aviez pas anticipé ?"},
+
+{id:"s2-discours",s:2,type:"collectif",needsTeam:true,duree:60,enjeux:["mobiliser","echeance","changement"],sit:["discours","reunion","evenement"],
+ titre:"Prononcer un discours de mobilisation en 6 temps",
+ outil:"Le discours · six temps",
+ pourquoi:"Un discours qui reconnaît la réalité vécue et finit sur une action précise engage bien plus qu'un appel à l'effort.",
+ mission:[
+  "Identifiez une prochaine prise de parole devant {equipe} (lancement, relance, veille d'échéance).",
+  "Écrivez un discours de 3 à 5 minutes : reconnaître la réalité vécue, annoncer le défi, donner du sens, donner confiance à partir de faits, responsabiliser chacun, appeler à une action précise.",
+  "Vérifiez que la confiance s'appuie sur au moins deux faits réels.",
+  "Répétez-le une fois à voix haute, puis prononcez-le.",
+  "Dans les jours qui suivent, observez si l'action demandée est bien engagée."],
+ critere:"Le discours se termine par une action observable, et celle-ci a démarré.",
+ debrief:"Quel temps vous a été le plus difficile à écrire, et pourquoi ?"},
+
+{id:"s2-rumeur",s:2,type:"collectif",needsTeam:false,duree:30,enjeux:["changement","cooperation"],sit:["individuel"],
+ titre:"Traiter une rumeur en 4 temps",
+ outil:"La rumeur · quatre temps",
+ pourquoi:"Une rumeur ignorée se renforce. Aller au contact sans accuser permet de distinguer le confirmé, le faux et l'inconnu.",
+ mission:[
+  "Repérez une rumeur ou une interprétation qui circule (ou, à défaut, une inquiétude récurrente).",
+  "Allez au contact d'une personne qui la relaie, sans accusation.",
+  "Questionnez et écoutez : origine, contenu entendu, inquiétudes, interprétations.",
+  "Donnez votre version en séparant clairement ce qui est confirmé, ce qui est faux et ce qui reste inconnu, sans promettre l'avenir.",
+  "Demandez explicitement de ne pas diffuser des suppositions comme des certitudes, et indiquez les sources fiables."],
+ critere:"Vous avez pris l'initiative du dialogue et explicité les trois catégories : confirmé, faux, inconnu.",
+ debrief:"Qu'avez-vous appris sur ce qui inquiète réellement les personnes ?"},
+
+{id:"s2-resoudre",s:2,type:"collectif",needsTeam:true,duree:120,enjeux:["cooperation","echeance","recadrer"],sit:["reunion"],
+ titre:"Résoudre un problème avec l'équipe en 6 temps",
+ outil:"Résoudre ensemble · six temps",
+ pourquoi:"Partir d'un écart mesurable et chercher les causes sans coupable change la qualité des solutions et l'adhésion.",
+ mission:[
+  "Choisissez un problème réel que vous pouvez formuler comme un écart chiffré.",
+  "En {reunion}, posez le problème avec des faits, sans désigner de coupable.",
+  "Faites clarifier par des questions, puis explorer les causes en distinguant causes racines et symptômes.",
+  "Faites émerger plusieurs solutions sans filtrer, puis évaluez-les avec une grille commune.",
+  "Décidez, expliquez votre choix, et fixez qui fait quoi, pour quand, avec quel suivi."],
+ critere:"Au moins trois options ont été évaluées avec les mêmes critères avant votre décision.",
+ debrief:"Avez-vous résisté à l'envie de proposer votre solution trop tôt ?"},
+
+{id:"s2-valeurs",s:2,type:"soi",needsTeam:false,duree:60,enjeux:["posture","mobiliser"],sit:["individuel","reunion"],
+ titre:"Hiérarchiser mes valeurs et les rendre visibles",
+ outil:"Les valeurs · méthode ECLEVIA",
+ pourquoi:"Vos valeurs ne deviennent un repère pour l'équipe que si elles se traduisent en comportements observables.",
+ mission:[
+  "Listez trois ou quatre situations marquantes de votre parcours (réussites, regrets, décisions difficiles) et ce qui comptait vraiment.",
+  "Retenez sept valeurs.",
+  "Faites les 21 arbitrages par paires et comptez les points.",
+  "Pour vos trois premières valeurs, écrivez un comportement managérial concret qui les exprime.",
+  "Pendant deux semaines, notez chaque fois que vous agissez ou non en cohérence avec ces trois comportements."],
+ critere:"Votre classement est établi et chaque valeur du top 3 est reliée à un comportement observable.",
+ debrief:"Le classement vous a-t-il surpris ? Quelle égalité mérite réflexion ?"},
+
+{id:"s2-vertu",s:2,type:"soi",needsTeam:false,duree:30,enjeux:["posture","mobiliser"],sit:["reunion","discours"],
+ titre:"Entraîner une vertu lors de ma prochaine réunion",
+ outil:"Impact personnel · charisme et vertus du manager",
+ pourquoi:"L'impact personnel se travaille comme une compétence : une qualité à la fois, en situation réelle.",
+ mission:[
+  "Choisissez une vertu à entraîner : courage, prudence, justice, tempérance, magnanimité ou humilité.",
+  "Choisissez aussi une dimension du charisme à mobiliser : visionnaire, de statut, focalisé ou bienveillant.",
+  "Définissez deux comportements précis à adopter lors de votre prochaine {reunion}.",
+  "Après la réunion, demandez un retour à une personne de confiance présente.",
+  "Recommencez lors de la réunion suivante en ajustant."],
+ critere:"Deux comportements précis ont été testés et vous avez reçu un retour extérieur.",
+ debrief:"Qu'est-ce que le retour reçu vous apprend sur la perception que les autres ont de vous ?"},
+
+{id:"s2-objectif",s:2,type:"collectif",needsTeam:true,duree:60,enjeux:["cooperation","mobiliser"],sit:["reunion"],
+ titre:"Poser l'objectif commun et cartographier les complémentarités",
+ outil:"Interdépendance positive · étapes 1 à 3",
+ pourquoi:"Sans objectif partagé, il n'y a pas de coopération, seulement une coexistence.",
+ mission:[
+  "Rédigez un objectif collectif pour {equipe} en une phrase simple, mesurable, qui nécessite la contribution de chacun.",
+  "Faites un diagnostic lucide : forces, difficultés récurrentes, habitudes qui structurent le groupe.",
+  "Pour chaque personne, notez ce qu'elle peut apporter aux autres.",
+  "Présentez l'objectif en {reunion} et demandez à chacun de nommer deux situations où un autre pourrait l'aider à progresser.",
+  "Gardez la carte des complémentarités comme base pour la suite."],
+ critere:"L'objectif tient en une phrase mesurable et chaque membre a identifié deux complémentarités.",
+ debrief:"Quelles complémentarités étaient invisibles jusqu'ici ?"},
+
+{id:"s2-rituel",s:2,type:"collectif",needsTeam:true,duree:60,enjeux:["cooperation"],sit:["reunion","debrief"],
+ titre:"Installer un rituel d'entraide",
+ outil:"Interdépendance positive · étapes 4 et 5",
+ pourquoi:"La coopération ne se décrète pas : elle se construit par des gestes, des rituels et des rôles clairs.",
+ mission:[
+  "Clarifiez qui fait quoi et qui peut compter sur qui autour d'un objectif commun de {equipe}.",
+  "Choisissez un rituel : revue entre pairs, point de coordination court, partage d'apprentissages.",
+  "Précisez quand, combien de temps, comment et qui en est responsable.",
+  "Testez-le au moins deux fois avant la prochaine session.",
+  "Demandez à l'équipe ce qu'il faut garder ou ajuster."],
+ critere:"Le rituel a eu lieu deux fois, avec un responsable identifié.",
+ debrief:"Le rituel a-t-il changé la façon dont les personnes se demandent de l'aide ?"},
+
+{id:"s2-reconnaitre",s:2,type:"collectif",needsTeam:true,duree:30,enjeux:["cooperation","mobiliser"],sit:["debrief","reunion"],
+ titre:"Reconnaître les contributions invisibles",
+ outil:"Interdépendance positive · étape 6, la reconnaissance",
+ pourquoi:"La réussite visible d'une personne dépend souvent du travail moins visible de plusieurs autres.",
+ mission:[
+  "Pendant deux semaines, notez les gestes d'entraide que vous observez dans {equipe}.",
+  "Lors du prochain bilan ou de la prochaine {seance}, nommez explicitement au moins trois contributions.",
+  "Dont au moins une personne qui a aidé un autre à réussir, plutôt que brillé seule.",
+  "Présentez une réussite récente comme une victoire collective, en décrivant qui a rendu quoi possible.",
+  "Observez dans les jours suivants si l'entraide augmente."],
+ critere:"Au moins une contribution invisible a été nommée publiquement.",
+ debrief:"Qui, dans votre équipe, n'est jamais reconnu alors qu'il fait réussir les autres ?"},
+
+{id:"s2-recadrage",s:2,type:"collectif",needsTeam:true,duree:30,enjeux:["recadrer","cooperation"],sit:["individuel","reunion"],
+ titre:"Mener un recadrage participatif",
+ outil:"Recadrage participatif · quatre temps",
+ pourquoi:"Quand les causes restent à comprendre, faire chercher la solution tout en rappelant le cadre donne un résultat plus durable.",
+ mission:[
+  "Choisissez un écart réel à un cadre connu. Décidez s'il est individuel ou collectif, et ne recadrez jamais publiquement une faute individuelle.",
+  "Ouvrez sereinement et décrivez les faits observés, sans jugement sur la personne.",
+  "Demandez « Qu'est-ce qui explique cette situation ? » et écoutez.",
+  "Demandez « Comment pouvons-nous améliorer cela, sachant que j'attends que… ? »",
+  "Concluez sur un plan d'action, un accord explicite et une date de suivi, puis tenez ce suivi."],
+ critere:"Le recadrage s'appuie sur des faits précis et le suivi a eu lieu à la date prévue.",
+ debrief:"La cause découverte était-elle individuelle ou organisationnelle ?"},
+
+{id:"s2-cnv",s:2,type:"collectif",needsTeam:false,duree:30,enjeux:["recadrer"],sit:["individuel"],
+ titre:"Formuler une demande ferme en CNV",
+ outil:"Communication non violente · observation, sentiment, besoin, demande",
+ pourquoi:"Quand un comportement précis doit changer et que la règle est connue, être direct sans agressivité est plus respectueux que de tourner autour.",
+ mission:[
+  "Identifiez un comportement précis qui doit cesser ou changer chez {membre}.",
+  "Écrivez votre intervention en quatre phrases : observation chiffrée, sentiment, besoin, demande concrète avec une date de vérification.",
+  "Relisez-la pour retirer tout jugement ou généralisation (« toujours », « jamais »).",
+  "Menez l'échange, puis laissez la discussion se poursuivre après la demande.",
+  "Vérifiez le changement à la date annoncée."],
+ critere:"L'observation est factuelle, la demande est concrète et la vérification a eu lieu.",
+ debrief:"Quelle étape a été la plus inconfortable à dire à voix haute ?"},
+
+{id:"s2-choisir",s:2,type:"soi",needsTeam:false,duree:30,enjeux:["recadrer","posture"],sit:["individuel","reunion"],
+ titre:"Choisir ma posture de recadrage selon la situation",
+ outil:"Recadrer · individuel ou collectif, participatif ou direct",
+ pourquoi:"Choisir sa posture selon la situation, et non selon son humeur, rend l'exigence lisible et juste.",
+ mission:[
+  "Listez trois dysfonctionnements récurrents dans votre environnement.",
+  "Pour chacun, répondez : concerne-t-il une personne ou une pratique collective ? La règle est-elle connue ? Les causes sont-elles comprises ?",
+  "Déduisez la posture adaptée : recadrage participatif ou approche directe en CNV, en individuel ou en collectif.",
+  "Repérez celui dont la cause est peut-être organisationnelle : à diagnostiquer plutôt qu'à blâmer.",
+  "Traitez l'un des trois avant la prochaine session."],
+ critere:"Chaque dysfonctionnement a sa posture choisie et justifiée, et l'un d'eux a été traité.",
+ debrief:"Quelle posture adoptez-vous spontanément, et dans quels cas vous dessert-elle ?"}
+];
+const byId = id => BANK.find(c=>c.id===id);
+const AIDES = {
+  roles:{t:"Aide-mémoire : les 9 rôles Belbin",l:[
+    "<b>Propulseur</b> : dynamique, à l'aise sous pression, pousse le groupe à l'action.",
+    "<b>Promoteur</b> : enthousiaste, ouvert, trouve des contacts et des opportunités.",
+    "<b>Concepteur</b> : créatif, original, trouve des idées et résout les problèmes complexes.",
+    "<b>Équipier</b> : à l'écoute, diplomate, apaise les tensions et soude le groupe.",
+    "<b>Coordinateur</b> : clarifie les objectifs, fait décider, délègue.",
+    "<b>Contrôleur-évaluateur</b> : prend du recul, compare les options, aide à bien décider.",
+    "<b>Organisateur</b> : fiable, méthodique, transforme les idées en plan d'action.",
+    "<b>Spécialiste</b> : expert de son domaine, apporte ses connaissances techniques.",
+    "<b>Finisseur</b> : soucieux du détail et de la qualité, s'assure que tout est terminé."]},
+  defauts:{t:"Aide-mémoire : le défaut de chaque rôle",l:[
+    "<b>Propulseur</b> : peut brusquer les autres et entrer facilement en conflit.",
+    "<b>Promoteur</b> : s'enthousiasme au début puis décroche, s'implique peu dans la mise en œuvre.",
+    "<b>Concepteur</b> : néglige les détails et la faisabilité, communique peu.",
+    "<b>Équipier</b> : hésite en situation de crise, a du mal à recadrer, se laisse influencer.",
+    "<b>Coordinateur</b> : peut paraître manipulateur, délègue plutôt que de faire lui-même.",
+    "<b>Contrôleur-évaluateur</b> : peut paraître froid, juge les idées sans tenir compte des réactions.",
+    "<b>Organisateur</b> : rigide, n'aime pas les changements en cours de route.",
+    "<b>Spécialiste</b> : reste dans son domaine, ramène les échanges à son sujet.",
+    "<b>Finisseur</b> : perfectionniste, décide difficilement, délègue peu et a du mal à clôturer."]},
+  phases:{t:"Aide-mémoire : les étapes d'un projet et le rôle utile",l:[
+    "<b>Lancement</b> : propulseur","<b>Premiers contacts</b> : promoteur","<b>Recherche d'idées</b> : concepteur",
+    "<b>Recadrage, apaisement des tensions</b> : équipier","<b>Impulsion, répartition du travail</b> : coordinateur",
+    "<b>Prise de décision</b> : contrôleur-évaluateur","<b>Planification</b> : organisateur",
+    "<b>Mise en œuvre</b> : spécialiste","<b>Clôture</b> : finisseur"]}
+};
+
+/* ---------- Auto-évaluation ---------- */
+const EVAL_SCALES = [
+  {k:"realise",lab:"J'ai réalisé le challenge",lo:"Pas encore",hi:"Entièrement"},
+  {k:"critere",lab:"J'ai atteint le critère de réussite",lo:"Pas du tout",hi:"Complètement"},
+  {k:"maitrise",lab:"Je me sens à l'aise avec l'outil",lo:"Pas à l'aise",hi:"Très à l'aise"},
+  {k:"effet",lab:"L'effet observé sur la situation ou les personnes",lo:"Aucun",hi:"Très net"}
+];
+const EVAL_TEXTS = [
+  {k:"observe",lab:"Ce que j'ai observé (chez moi, chez les autres)"},
+  {k:"reponse",lab:"Ma réponse à la question pour la prochaine session"},
+  {k:"ajuste",lab:"Ce que je ferai différemment la prochaine fois"}
+];
+
+/* ---------- Profils pré-remplis (chiffrés, un code par stagiaire) ---------- */
+const VAULT = [{"s":"IMLA0bMHWDzo8AARU/aoUw==","i":"NBy4fxt+QjcZaB70","c":"m+IE2L8NTVOvRtmxPahuGLYLHN1BZPQQRjflbcQ1hk16/7wLghwHghoAbzW6z2ciwjxh5R3UpI6lV3uIFUGmwQsxgUKliVKEy/UNKrTupa8DsRCVCv++3cwtQzIA+wu9AyMIlcNa70xDUA0ENf3+y45a6SZjYWtrBlV8YKdznNBiDOXBZVDgNhLFGLw9PwpX7Qccl2RSrL9AlrCKV3mw2Vf+YTefyvMPxjjOL2G4voBFdPtkfU58OXchbc/zGy14X8S9r6dFCuf6dtRRtP+d1XvP50DICIsAupr2de6Rk5axmvw80vD0riHB7XybRBKwji1fDpb4LziUq6NAw5MOm3eh7Grt9J4OJsiRfeDN9cPbSb7Bggf2d1BjRAFct3r6dB76x9d+YqdlfdwopW571xQburdVgbcJjwN68odN0f5nOJSmmLxPcWs3rEtXsTdpXeR7ngwpIg1Ui9LqLVqsp4A+CMmMQK7/9238uXfcwcKXrYCoQxLx7oVNNNSTtxqLU7dl0x+y9wIyOpA6Ptor07XOaliO2qkMj/7tbKQYoU7cFbvLuvQMyqOPGSY/bL+L3o11kH39hzT7H0Zc+ypfWTk0e1jIGdAVMato++HNGbgTeBx7NfSrS2nh5JtM6/tGOuFMseja2ZlajT/uk93tx6kwAu4wGN/XgcAn1TNOe5BYUcxydX/CsYIeEkq3HVRfp7jeY6XD2w=="},{"s":"UrZelRLtySdvidx5ZPM6dg==","i":"ZGFcHkvOK8LIMMzh","c":"tS7uvwlVuFyDAofTrBIu40HdPh22tOMcgfxTUuRCbQf38SHibmZIaQt2qnzQZXhlzx/LZustLsygvXX2jalhBIORyle/pEBCdIN6TxXnh3HxxHVRn7lCLGG68XMa1t8wfi2OkjHS54fAKYrTwuJT7+tqwPV69NYZGlct4UNpstgiOBctXauAT8J0+jM+d1FGMMKmT7zZAQRVWocFcnDuZ2RhmurRRGrWjcQArXh7FcKJ80ZUfaENVW5pV8ZAUQ39hQLEYZ/e98lXrBmMawPqOdVY85ehVtotaU6hWY27rwEeBav51nGfn4XfOg0RE/BWXKkndwM0lged11BOu+6MlkLLH+FB8oDAiEM2htJQkj154uvqeKiTQ6EgCTlOjp0RgDo+CX9zc4vPjhtKDDQtqLr9CfqbEU/jquydgq+3+fBJGkX4DtSPZ5CnQiGzUcHWiZcqysTJ+2VDgk5eoaOsuU+O5g/isLk4lDkxhXnNW29LX6QGc9EmkhSkaljVnYR+9aOcYv+qe8PHIJ+Ntz+X5vn4tXmwOCilF4vHVusI5mCqOOF34AcExf9a3t+YVo8TgLUYU/GHKQD629l4oPUOYHPbTNL8/9mnXg8V0MjcIczfgVftjID/U1M6h8pfNawS4epDceTPfcnZKejSPe9Wt/gW92wMOsxLwtXfeKVmILJ9uALZnz4572gJjoL3xkwoMVrZtQ+DRGstWZnAS8t+F5gXrb2TCbFXnFlctMdxSPpAM6CJlAWzWTzjBxOVUzw="},{"s":"JcJis8hQcTYQI9txIurVoA==","i":"0fCDW18vShB+4dr3","c":"gxUJhHBFlVv5pZaiFjcYGgLTJzaije/tW4mOefz/Tt1icNynYshj8SwsQLtqqVh2R3J+dQsTmC2ZfUxiJvwQ/eLtyl3vqYVyvw/KfgE4pYBT85MQ9wkgPjgsnnBc1HHRbUqAnr4EMmgCvhpJqldErDV4rV5VhOyy3SczSumTjpsmEM1NqnGBbVx6uMSsUrzPeLveRNaaV/RgPvWfQqgFrys91YroVybMPVxhoViUylwjHxgEz7pWQfkV0wyvz/fEgPKpzte35DWuw4j8h3dteXwcb3irhAaUY2dMMs+6hMqe6jQav1vOOxcGd15ACU18QHu9MDQ3avu49h0RaMDoPkNaSO6vbB/PptHspGF1IhcAZgyqlTMG9eg2fcyUjZkToZ3PdWCke1nYsZ272piIa5KJfzN0CC46FAywlkWtBTo0rccGTpMqq04vCCJE9yLUlitJGTmGm/6Mzn2sfMTJJ1hoYPzx2fQG+/AWKKgBhxg1OpNTiUTyFU4WVAMDpMUhzugChT20KuR2Mkg57P5I1NGnWoGMlYoVjP97Jt0Z3q7Yj3lItXNvUlVW52xCA09QyC5gxO1t9dExYhvUZzjo0WuFQ6GMncT0JoJFMkSAq05VugvNnmnMIg87+u7KxpE="},{"s":"pXvai5eD4ZxwJ0ZeTPpY3A==","i":"ImRfB8kkbZ9IgahU","c":"SiQn5hIZwaNKLnzlDMzWe7GrQ8gLfYDq8NotMmi5A+Ly5Cs/OZXswrjNa59D/cCKqSXpFcYcIHhrfTVaUhagRvD6YGn1HHEkgvfy5QkM+boW9cI8u+G6mTLCft6BibNtOQem+br9aYCsIc9l5ZOpWS0iOPkeHIRJ+pI46dg9MgWtmoF+1UmET95uf4cAr2JzXG5cTC+q+3FKGmeFc9haR0onery1WBUZ6KtTb/NyJCLwnTRIt/RGvDeN93sBINomOKRTcWCyjRRRtZhfbiq1mAb+s54v5uhVPSXP7fTVFvTqu6niwdL9bvwmkfPIU/X/pGmbOk168teYa04i9jXSbDXHqMQoUC7MhBd8cvC17RPx6o4nSG5xymjq1yEBeZYWjSIDI0uY/LkS9Ak/q9xfodGJpls3rzPe+ZyQLqbZ7+z16ne/bY7jkRoiZXSDqg+RbuqNK2KHZUTjmZCSfTbMWxDsAEE61MtXBGlPJv7J2nxoBZ3db3CwC4v49k0436fwQx8N3QW0BDhS+lWdh6/Yn6Oc9pkx/O+1YB41sxXRbpJYa8GCnzADiSIJ8+fsxt596JXjNlmpCBimrPqE8VfTZG5I0vVymo1rEdiG+hsIbH2gM7Dy/0bUl0rseuknIW/D1DGwNpCoGbe6ojZsRBiC7hbC+IBD2yMDWzx89X34BytKNYwxmcpY1+cAeHGHu6iOF+FWmkVvUtDY8Q1S/yMDcVS2YdJUSk3/IjooLwYw5Odto983SncgASddh5J9XmE="},{"s":"fZVE1boOd1wMpPn/h7HZGg==","i":"53kaaC3eW9BEm17X","c":"BXxGimzXHMvtJOkVEb7FrVi6x+BqFG+Fo7zloVqNvx1Dn2I960xmHUOejCdnpM8/Vvd2Rh4C0wbY6bMfQJS7nYsinSG6mmDBoNRSs5oa8D1fcTwDvL/5IAIQFa7afZqSfrtHWrsS6hR/nTc2mFJ0fE2OqVWKs9ee2eNoRKXpo24NGnMSWMoqI7q7lyppd/HpKyo5rKWBGzvuQSG383zC7hXs/sigmNSFgBr672b06w/WqZNTRtCVG4akLgV1SrjTwQpV5nCIDFzTZRWe3TogjGhQOKC5GzofHWxWt+f6s0QBBXwKz4wOrmo5+7bi64rVZePZooq0NVPEKBM9Y8O1M1O0ogn3vGrXh97R5wvurEjlXyp6fGAgobV48dP46CuspTTVmqAMH4tyNunLlIgVJkDF1qNxRBnZAjANid82LNyimkUk+GfMDncGo+y3rACMe5Z7pndJDra1+AV1O2dM01oRmx4ZqQSf4sqE1iVUSZh0z78Fn8HBSnBBbc9mn0HvHvb0ORReJm8yv8BYopXObPxqDaEUYNCPHWLHp4O4yNMWGzlqVCkbRKd2TDdjeGTzVsmIQneeS7mCiRO++qUgRtIBwVd+UB5vVvT5HA8xUv45vqHDwUKo2w9pd++e1pEY1RNy5sCME9f9F3wF6M6h+2wm0HYIgpztDRDhFY4gHeDpHEPb+iTpmmUzh9s="},{"s":"WIv0TNkAtR5hhlsXWFWykQ==","i":"WY8ReX+1TSJrbRRE","c":"Yw8UuYxYDcoKFvOZR6ZAAdmdLwIBSYlCwd1l+skBoA3L+c3OjB9jeX8eLTjh3uNttJf6hO7Ruif7LgMha9fXfkg6k086m/esHSsBcsKjy0v1EKCGyu4kwOQd34vk6T7THicLzCeDDSekQgoGPUcwGd43webfiRx7s7D9lVRje8H3wtYOnyZe2YCIPt7ZoGdjUD/DRio3853eo1CDuiBUzVEN9eA/quoPmdqqKoknwFy+q6zFXCn3CJCy0J700nJm0tJjtq6Z4Ys+UNPCZOAd67+HhoYn3obmmJzRKWgKTVcU3iXQCR/sQ/2nIgMc2grSB1RPWxh4e8U2FqctlpiRDDuCWyCIPrTuP08Ef8tU7MpI6p0gGe4xy2aQNTrF7P0qe30G2lLseS6HFNA532l5IVu63jZlizS8wA6OxLd+bLZKTLgLhk+AK23uvv2+9zCBArumj5L/19ZoSI6B9tnPFHg7O3seMsUJJFra8OIGQlN/aIVVvZzh5xPEvocApMPPh6n8uVFq2e5f93Am+/AKy9aIMpN7JBEe0xmkjikP1mz800qKHOHVGc+V8C9t0AAJDwb2J2JNXuhKnpSq6W1xkA74Y+zp8BQvLOnty3NwaYV+oImCIigLTYDk4wH5oEuoh4BsmxzQLg5jxloxVuPpQ7st9VRNbQNl8H34y6WaiBeX0ssXqDtAi40FW9bemkhlXtdjXE/m3HcxEw=="},{"s":"HZSJj3o5TKkiKdWMMoE0ig==","i":"33F/RminaMEQ8PCU","c":"/4e6+uLP3aMzhOcQQZ7UC7RpHv7g9S3bNr6a4ks6eKU8OkB7V71PlNXDeTN1R+adQNA6X092ZxHqpkmHTFQ//QDEbi4P8cIdv5+6lMl9C5nYAruO/zB73IrqXepxkPMDyx10odZqs5s5eVzPeHmrivkzWk6OJZnKTtiXNM1YmO3u1OANWcQq1OerEbsqLWMaND5b+DQ64Ih2taCfCg9FCSOHvGSi9KBYBHuIlWSTWTlL4o1Ql9V0b+tSmg38y+pra3udJbltOI1XUyIlekvd6EqM9jh4GphBgJNhRiXBGcU38Uews1/2fmN2HIHwgR6gBaR/rxHlwf6lfdvcjFevZt24a/dGDmHRkhBNYyqyA3qT7Igxta+S3gSPtPxqvLPifiJe83n8iUUwEuofzc2Ze7sBRt/q8XGhtXYoHl0+OxAzKNbQlVgMFeZ/Ngqs977yQWkaohHe2Y8voHXrv93IEJyEbfbOa/3BF5eqlY6cVrBdW0pf+PpjBIv0sZas8q/pYMQjQgp773BHIUrBuYQu1PNE7z0SO5I4WwBTQTQ5g1+GV4gGSgsZ4tV2tZ7xe9g7s2PcEDs+3m2mXRrBJWkuQVf0s+mAuoiGEO7RiVeQ8SDJYgygYPvsYlM/1CdQ2qAmbNvHtj6RFyF2/FuasHuSE9HSs9++GcMRkkPrpr4gSNIkQigzHJsTUo+WfSKzDvCCg93rE+foGpDiZRkBds1Dg+M5ndZPe64hQCczQ54GCb515/fVnGSLgqQqdUPL27o="},{"s":"25+CajrWxiG2hdw2iwr/FA==","i":"K7zaF2QAUf78oUsQ","c":"lWl8K+mJFoqoxobAZ5/HaDZRgsjtD61PGpumUOOw1dumKE8m65I9NJUYzxT55RE9EKpv+J6t07DeVH+y5CcFGjlUNDYHmSmVA09gjoxG0XUXIzrx99VBct1Cg9k64WNQUve2xjsDOfNYiOnTac/QkEzpdPyJFb5gZM7WSWgt/x6lhW9P7ikq8LbhsPoZKsdAaOPFXi5OdYlKISfj5Zs9tXWBP3App8lrQSigg/m9VJhKS9LQQcom+73wEMxUBVEkChEas3mr+008Ogtbnn0/GqjM9a/G9R9P2LpSJkak0D+HJWFDXjqfhgTxj+zR1alE31e0jZ44OLE3g+TVy1F8c6te6m60gNbrFm+9xiYJ1+qZC46t1kcUz7HvUUryI4a1Xe9vlRm/Nt89w2TeAWzcN7ayAq3I+AfwPGFblbl8JYEZrQFa6FgTaYh03iBBWbsGDuAWH6DfFInFnWUnfV0van2vRqevjbvT9suAa1G8IXz4hlFxdN1qCJP8wn9qERh0y0SsVCX85E1tEPtc/Q421MkkYIUynNiEfm/+NsLVMKiyFE4LEqOvkz0hWut4TwuYqZAeqztCLe7aNgvy+X8IbbLfxl6M3xyoZ4RfGA3NaGTTG7EU5ZaUKGg="},{"s":"qJ6NFvQYgtJkBm+uTuJksg==","i":"GAh/8p0Sf71IYeAA","c":"YMV7816lT/Ase/l2JB4+KgS4o8ckEE9kem9nH67ikFT5dzVbza2vPIUBG5HiqlHMXMGOv77Dv4ikbUfYvVTU+J4lU1+aPR0CVDdjFBPpabUoo556ckDZtu/akK0IIRujNFsugXQl8II+nQ3no9Ku4e8S6CjnoVQ94LMHieuCnvUbbUcpRpr/o6OiqVeXq8LmcEZwc02hYUXrpL244YXcjVQzPwAQszrayFYapzmCfIuVlziS02nl/RgLwrQiimftOUgx2RIswhmq6hkluWAcBQfXE2cycV+sdjjB7GJ+tKF9k3yGSBgNYCNXOpU+JGIMFvwAuLhTpEJOB22yoN1bdQl9qkzGG9U/YJLIPyYP6T9x9/IdsmS4VqYOgDaQBVFv/5E1RVtgzDXufSwEHFpqFXsaJ2yz0/ed/xLteQzvu1g1UhsOWvzfLUHUPLz8vwp+eg7I77U1oerpacJGzJg99Ib+Yy1Gu5dUlH2QThACG9BTr9ImUE4CttOXyS0QrREjlKR0E0QuhxSDBoQ9Aln0F7ODUQGk4/w/6Abd1oyhQgsXc6C3rjl5QAOUwl5CW9Puq+lSoiG0V6V63Fu1+CTWG1+TExkN0frjLEEsbpYslLPO4pKSHSaXaw2onL4m2vR7zxB3yBkptWXqgQQb+GFRCmUzvMbYignjyRjagjb53LpfLCAQpGkky32b7+PNWL41MP/6gQCYqXmmBn090S+P2WlfqdA48sX3SpK4AZmocJxMyrnsc3JAOGCCY1fzDqCcD8AqAX1KwG1MyF7jvM0jPG9MvMT88FIwHtq8+bb4jXyPdh3hqEeroacBNH7XXN0wvYw2YYSoL47GnTX8pqMQFw8ewe2qMgDYr5V3Do+EZBeit2OTIefWQ5PAprSy0AzjFcQheTU="},{"s":"2q17V9T5WY1Li5k1VxiiMg==","i":"R94AhrjiBkmkZwEE","c":"KbTAEeu+8YQwT6l7cH5xPlhV0pA/uysaw0ClNml10C7jCrxvH85KOiEi6JXeHbL30rNQTD7ekp7NIM7WmK3mdA34ncrVgC7BLVj1ZLlRcHqUfJf59UTgltEtrhQD9S5UoJwVvV5g9Z6qy87qnwVab9KFLAezlkrk9BvpuTMf/q7TsgRJu3Psyoc+6ljwKw7brjXSF+mg5+9tCQQjPaA1sl85gZ4pAZOIPXMl9IwEYSAchRca4dqKJPik/0jGQCYBrrwOfESNeTS9rvWfL1hjmbklRUzwNKnGf/IfmYH+INaGUy9A8o9KQVmQo6YBsvHtDrLF8BiwLIPt2iFmXU8rKFBm2j5Hitgs9xtHvlI2u2x/Jv/MoZz+Ewe+P4ImZti5gQJDXeZzHF44gLVgAlbmAn6DjCAWw4/x6ILQqvdzefieZ4JfFt6pcxarsidNY1J3w88vs8D7b+ft40hNgiw2WD6JYHZrqPnJrIcmto06gL+31Eo+xODugccqlfXgbymA3o+fW/HTQ1wOZ0hbJTFzPI/CXPopKpfgXOntZtnn7q0JD/qJencySCiR9nik8OcxH4TxWP3jKbL8+8exrERIR/GyaqjARtkvA2i+u1ww6ZzeHGzFn33GgFUcmTTjhStI+eMVVz3itby4ZF2IpfAfBYv8lCioF1mmXeCroV2WGp4Tlq51FRA30cT/ACdNwFSQHvJwC7l/ESwp7wQIovGC4w=="}];
+const ub64 = s => Uint8Array.from(atob(s), ch=>ch.charCodeAt(0));
+async function tryCode(code){
+  const k = code.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(k.length<6 || !(window.crypto&&crypto.subtle)) return null;
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(k), 'PBKDF2', false, ['deriveKey']);
+  for(const e of VAULT){
+    try{
+      const key = await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub64(e.s),iterations:60000,hash:'SHA-256'}, base, {name:'AES-GCM',length:256}, false, ['decrypt']);
+      const pt = await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(e.i)}, key, ub64(e.c));
+      return JSON.parse(new TextDecoder().decode(pt));
+    }catch(err){}
+  }
+  return null;
+}
+
+/* ---------- Bilan de décembre ---------- */
+const BILAN_OUVERTURE = new Date('2026-12-01T00:00:00');
+const BILAN = [
+ {dom:"Me connaître et me réguler", items:[
+  {k:"b1",t:"Je connais mes rôles naturels dans un collectif, et leurs défauts.",dev:["ecoute"],ou:"Module 1 · rôles Belbin"},
+  {k:"b2",t:"Je reconnais mes émotions et je sais les réguler dans les moments tendus.",dev:["emotions"],ou:"Bloc 1 · intelligence émotionnelle"},
+  {k:"b3",t:"Je sais me préparer mentalement avant un moment à fort enjeu.",dev:["emotions"],ou:"Bloc 2 · optimisation humaine"}]},
+ {dom:"Communiquer", items:[
+  {k:"b4",t:"J'écoute et je questionne avant de proposer mes solutions.",dev:["ecoute"],ou:"Bloc 1 · fondamentaux de la communication"},
+  {k:"b5",t:"Je sais dire les choses fermement, sans agressivité, y compris pour recadrer.",dev:["affirmation"],ou:"Bloc 1 · assertivité et CNV"},
+  {k:"b6",t:"J'adapte ma façon de communiquer à chaque personne.",dev:["ecoute","parole"],ou:"Module 1 · rôles Belbin, et Bloc 1"},
+  {k:"b7",t:"Je prends la parole avec impact devant un groupe.",dev:["parole"],ou:"Bloc 4 · prise de parole et discours impactant"}]},
+ {dom:"Animer le collectif", items:[
+  {k:"b8",t:"Je repère les complémentarités et je confie à chacun le rôle qui lui convient.",dev:["deleguer"],ou:"Module 1 · rôles Belbin"},
+  {k:"b9",t:"J'adapte mon niveau de contrôle et de soutien à l'autonomie de chacun.",dev:["deleguer"],ou:"Module 1 · management situationnel"},
+  {k:"b10",t:"Je donne un cap clair et du sens à l'action collective.",dev:["sens"],ou:"Bloc 2 · optimisation collective"},
+  {k:"b11",t:"Je sais faire coopérer des personnes qui ne s'entendent pas.",dev:["ecoute","affirmation"],ou:"Bloc 2 · optimisation collective"}]},
+ {dom:"Tenir dans la tension et le changement", items:[
+  {k:"b12",t:"Je garde ma lucidité et mon influence quand la tension monte.",dev:["emotions","affirmation"],ou:"Bloc 3 · négociation et gestion de crise"},
+  {k:"b13",t:"J'accompagne une équipe dans un changement, en tenant compte des résistances.",dev:["sens"],ou:"Bloc 4 · conduire le changement"}]}
+];
+const BILAN_ITEMS = BILAN.flatMap(d=>d.items.map(i=>({...i,dom:d.dom})));
+let bilanRep = {};
+
+function bilanDispo(){ return new Date()>=BILAN_OUVERTURE || location.hash==='#bilan'; }
+function renderBilanQs(){
+  bilanRep = Object.assign({}, (saved.bilan&&saved.bilan.rep)||{});
+  document.getElementById('bilanLibre').value = (saved.bilan&&saved.bilan.libre)||'';
+  document.getElementById('bilanQs').innerHTML = BILAN.map(d=>`<div class="bdom">${d.dom}</div>`+d.items.map(i=>`
+    <div class="bq"><div class="lab">${i.t}</div>
+      <div class="scale" data-bk="${i.k}">${[1,2,3,4,5].map(n=>`<button class="${bilanRep[i.k]==n?'on':''}" data-n="${n}">${n}</button>`).join('')}</div>
+      <div class="scale-legend"><span>Pas encore</span><span>Tout à fait</span></div></div>`).join('')).join('');
+}
+function bilanPriorites(rep){
+  return BILAN_ITEMS.filter(i=>rep[i.k]).map((i,idx)=>({...i,v:rep[i.k],idx})).sort((a,b)=>a.v-b.v||a.idx-b.idx).slice(0,3);
+}
+function bilanTexte(){
+  const P=saved.bilan; if(!P) return '';
+  const p=document.getElementById('prenom').value.trim()||(saved.profile&&saved.profile.prenom)||'';
+  let t=`BILAN DE DÉCEMBRE${p?' — '+p:''}\nRéalisé le ${new Date(P.date).toLocaleDateString('fr-FR')}\n`;
+  BILAN.forEach(d=>{ t+=`\n${d.dom.toUpperCase()}\n`; d.items.forEach(i=>{ t+=`- ${i.t} : ${P.rep[i.k]||'—'} / 5\n`; }); });
+  t+=`\nMES 3 PRIORITÉS\n`+bilanPriorites(P.rep).map((x,n)=>`${n+1}. ${x.t} (${x.v}/5) — travaillé dans : ${x.ou}`).join('\n');
+  if(P.libre) t+=`\n\nCe que je veux travailler, avec mes mots : ${P.libre}`;
+  if(P.precedent) t+=`\n\n(Bilan précédent du ${new Date(P.precedent.date).toLocaleDateString('fr-FR')} disponible pour comparaison.)`;
+  return t;
+}
+function renderBilanRes(){
+  const P=saved.bilan; if(!P) return;
+  const prev=P.precedent;
+  const doms=BILAN.map(d=>{
+    const v=d.items.map(i=>+P.rep[i.k]||0).filter(Boolean); const avg=v.length?v.reduce((a,b)=>a+b,0)/v.length:0;
+    let pv=''; if(prev){ const w=d.items.map(i=>+prev.rep[i.k]||0).filter(Boolean); if(w.length){ const pa=w.reduce((a,b)=>a+b,0)/w.length; const diff=avg-pa; pv=` <span style="color:${diff>=0?'var(--ok)':'var(--accent)'}">(${diff>=0?'+':''}${diff.toFixed(1).replace('.',',')} depuis le dernier bilan)</span>`; } }
+    return `<div style="font-size:14.5px"><b>${d.dom}</b> · ${avg.toFixed(1).replace('.',',')} / 5${pv}</div><div class="bar"><i style="width:${avg/5*100}%"></i></div>`;
+  }).join('');
+  const pr=bilanPriorites(P.rep);
+  document.getElementById('bilanRes').innerHTML = `
+   <div class="card tips" style="margin-top:16px">
+     <h4>Où vous en êtes</h4>${doms}
+     <h4>Vos 3 priorités</h4>
+     ${pr.map((x,n)=>`<div class="prio"><b>${n+1}. ${x.t}</b><small>Votre note : ${x.v}/5 · Travaillé dans : ${x.ou}</small></div>`).join('')}
+     ${P.libre?`<p style="margin:10px 0 0"><b>Avec vos mots :</b> ${esc(P.libre)}</p>`:''}
+     <p style="margin:12px 0 0;font-size:14.5px">Vos prochains challenges seront choisis en priorité pour travailler ces points.</p>
+   </div>
+   <div class="actions">
+     <a class="full mailbtn" id="bilanMail" href="mailto:christophe.massina@ffjudo.com" target="_blank" rel="noopener">✉ Envoyer mon bilan à l'équipe pédagogique</a>
+     <button class="full" id="bilanChallenges">Choisir mes challenges à partir de ce bilan</button>
+   </div>`;
+  document.getElementById('bilanMail').addEventListener('click',e=>{
+    const p=document.getElementById('prenom').value.trim()||(saved.profile&&saved.profile.prenom)||'stagiaire';
+    const subject=`Bilan de décembre · ${p}`; const body=bilanTexte();
+    e.currentTarget.href='mailto:christophe.massina@ffjudo.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body.slice(0,1800));
+    try{ navigator.clipboard.writeText(subject+'\n\n'+body).catch(()=>{}); }catch(err){}
+    const t=document.getElementById('toast'); 
+    copyNote('bilanRes', subject+'\n\n'+body);
+  });
+  document.getElementById('bilanChallenges').addEventListener('click',()=>{
+    document.getElementById('bilanSec').style.display='none';
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+}
+function copyNote(where, txt){
+  let n=document.getElementById(where+'-note');
+  if(!n){ n=document.createElement('div'); n.id=where+'-note'; n.className='card tips'; n.style.marginTop='12px';
+    document.getElementById(where).appendChild(n); }
+  n.innerHTML=`<h4>Votre messagerie ne s'est pas ouverte ?</h4><p style="margin:0 0 8px">Le texte est <b>déjà copié</b>. Collez-le dans un e-mail à <b>christophe.massina@ffjudo.com</b>, ou sélectionnez-le ci-dessous.</p><textarea readonly style="width:100%;min-height:160px;padding:10px;border:1px solid var(--line);border-radius:10px;font:13px/1.45 Inter,sans-serif;background:#fff">${esc(txt)}</textarea>`;
+}
+function appliquerBilan(){
+  const pr=bilanPriorites(saved.bilan.rep);
+  const devs=[...new Set(pr.flatMap(x=>x.dev))];
+  state.dev=devs; if(saved.profile){ saved.profile.dev=devs; }
+  save(); paintChips();
+}
+
+/* ---------- Stockage local ---------- */
+const STORE_KEY="emhp-challenges-v2";
+function load(){
+  try{
+    const v2=JSON.parse(localStorage.getItem(STORE_KEY)); if(v2) return v2;
+    const v1=JSON.parse(localStorage.getItem("emhp-challenges-v1"));
+    if(v1 && v1.state){ /* reprise de l'ancienne version */
+      const s=v1.state;
+      return {profile:{prenom:v1.prenom||'',fonction:v1.fonction||'',contexte:s.contexte,equipe:s.equipe,experience:s.experience,profil:s.profil,dev:s.dev||[],rapport:s.rapport},
+              current:{session:s.session,enjeu:s.enjeu||[],situations:s.situations||[],temps:s.temps,terrain:v1.terrain||'',ids:v1.ids,offset:v1.offset||0},
+              evals:v1.evals||{}};
+    }
+  }catch(e){}
+  return {};
+}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(saved));}catch(e){}}
+let saved = load();
+/* Remise à zéro demandée par l'équipe pédagogique : efface une fois les données de ces stagiaires sur leur appareil */
+const RESETS = {"TG7435":{n:1,p:"Automne"},"D4FV6Z":{n:1,p:"Christophe"}};
+(function(){
+  const mh=(location.hash||'').match(/^#c-([A-Za-z0-9]{6})$/);
+  const code = (saved.code || (mh?mh[1].toUpperCase():'') || '').toUpperCase();
+  const prenom = saved.profile && saved.profile.prenom;
+  for(const [k,r] of Object.entries(RESETS)){
+    const concerne = code===k || (!saved.code && prenom===r.p);
+    const tag='reset-'+k+'-'+r.n;
+    if(concerne && !(saved.resets||[]).includes(tag)){ saved={resets:[...(saved.resets||[]),tag]}; save(); }
+  }
+})();
+saved.evals = saved.evals||{};
+function evalOf(id){ return saved.evals[id]=saved.evals[id]||{}; }
+const PROFILE_KEYS=["contexte","role","equipe","experience","profil","dev","rapport"];
+const NOW_KEYS=["enjeu","situations","temps"];
+
+/* ---------- État ---------- */
+const state = {role:null,experience:null,profil:null,dev:[],rapport:null,contexte:null,equipe:null,enjeu:[],situations:[],temps:null,session:10};
+let ranked = {soi:[],collectif:[]}, offset = 0, current=[];
+
+document.querySelectorAll('.q[data-q]').forEach(q=>{
+  const key=q.dataset.q, single=q.hasAttribute('data-single');
+  q.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+    if(single){
+      q.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+      c.classList.add('on'); state[key]=c.dataset.v;
+    }else{
+      c.classList.toggle('on');
+      state[key]=[...q.querySelectorAll('.chip.on')].map(x=>x.dataset.v);
+    }
+  }));
+});
+document.querySelectorAll('.session').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.session').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); state.session=+b.dataset.s;
+}));
+function paintChips(){
+  document.querySelectorAll('.q[data-q]').forEach(q=>{
+    const v=state[q.dataset.q];
+    q.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', Array.isArray(v)?v.includes(c.dataset.v):v===c.dataset.v));
+  });
+  document.querySelectorAll('.session').forEach(b=>b.classList.toggle('on', +b.dataset.s===state.session));
+}
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+const LEX_ACCOMPAGNANT = {membres:"les personnes que vous accompagnez",membre:"une personne que vous accompagnez",equipe:"le groupe que vous accompagnez",monequipe:"le groupe que j'accompagne",reunion:"séance ou atelier",seance:"séance",
+  exres:"« cette étape vous rapproche de votre objectif »",exmet:"« voici les trois étapes de l'exercice »",exrel:"« le groupe compte sur vous »"};
+const LEX_FORMATEUR = {membres:"les stagiaires que vous formez",membre:"un stagiaire que vous formez",equipe:"le groupe que vous formez",monequipe:"mon groupe de stagiaires",reunion:"séance de formation",seance:"séance",
+  exres:"« à la fin de la séance, vous saurez le faire seul »",exmet:"« voici les trois étapes de l'exercice »",exrel:"« on avance ensemble, chacun aide son voisin »"};
+const LEX_ENTREPRENEUR = {membres:"vos collaborateurs et partenaires",membre:"un collaborateur ou un partenaire",equipe:"votre entreprise et vos partenaires",monequipe:"mon équipe et mes partenaires",reunion:"réunion",seance:"réunion",
+  exres:"« ce projet peut nous faire gagner un client important »",exmet:"« voici le plan en trois étapes »",exrel:"« je compte sur toi, on le fait ensemble »"};
+function lex(){
+  const base = {...LEX[state.contexte||'entreprise']};
+  if(state.equipe==='0') Object.assign(base, LEX_SANS_EQUIPE);
+  if(state.role==='accompagnant') Object.assign(base, LEX_ACCOMPAGNANT);
+  if(state.role==='formateur') Object.assign(base, LEX_FORMATEUR);
+  if(state.role==='entrepreneur') Object.assign(base, LEX_ENTREPRENEUR);
+  return base;
+}
+function fill(t){const L=lex();return t.replace(/\{(\w+)\}/g,(m,k)=>L[k]||m);}
+function liste(arr){return arr.length<=1?(arr[0]||''):arr.slice(0,-1).join(', ')+' et '+arr[arr.length-1];}
+
+/* ---------- Lecture des auto-évaluations ---------- */
+function analyseEvals(){
+  const a={evalues:[],realises:[],enCours:[],aConsolider:new Set(),acquis:new Set(),effetsNets:0};
+  Object.entries(saved.evals).forEach(([id,ev])=>{
+    const c=byId(id); if(!c) return;
+    const r=+ev.realise||0, cr=+ev.critere||0, m=+ev.maitrise||0, ef=+ev.effet||0;
+    if(!(r||cr||m||ef)) return;
+    a.evalues.push(id);
+    if(r>=4) a.realises.push(id); else a.enCours.push(id);
+    if((m && m<=2) || (r>=3 && cr && cr<=2)) famillesDe(id).forEach(f=>a.aConsolider.add(f));
+    if(m>=4 && ef>=4) famillesDe(id).forEach(f=>a.acquis.add(f));
+    if(ef>=4) a.effetsNets++;
+  });
+  a.acquis.forEach(f=>{ if(a.aConsolider.has(f)) a.acquis.delete(f); });
+  return a;
+}
+
+/* ---------- Sélection ---------- */
+function score(c,A){
+  let s=0;
+  state.enjeu.forEach(e=>{ if(c.enjeux.includes(e)) s+= (c.enjeux[0]===e?6:4); });
+  s += 2*c.sit.filter(x=>state.situations.includes(x)).length;
+  s += c.duree<=+state.temps ? 1 : -4;
+  state.dev.forEach(d=>{ if(DEV[d].includes(c.id)) s+=2; });
+  if(saved.bilan){ bilanPriorites(saved.bilan.rep).forEach(x=>x.dev.forEach(d=>{ if(DEV[d].includes(c.id)) s+=5; })); }
+  if(c.ctx && (c.ctx.includes(state.contexte) || c.ctx.includes(state.role))) s+=3;
+  const fams=famillesDe(c.id);
+  if(fams.some(f=>A.aConsolider.has(f))) s+=3;          /* consolider ce qui a été jugé difficile */
+  if(fams.length && fams.every(f=>A.acquis.has(f))) s-=2; /* ne pas répéter ce qui est acquis */
+  const discretLeve = A.effetsNets>=2;                  /* des effets nets : on ose s'exposer */
+  if(state.rapport==='discret' && EXPOSES.includes(c.id) && !discretLeve) s-=3;
+  return s;
+}
+function rank(){
+  const A=analyseEvals();
+  const noTeam = state.equipe==='0';
+  const done = new Set(A.realises);
+  const pool = BANK.filter(c=>c.s===state.session && !(noTeam && c.needsTeam) && !done.has(c.id));
+  const sorted = t => pool.filter(c=>c.type===t).map(c=>({c,sc:score(c,A)})).sort((a,b)=>b.sc-a.sc).map(x=>x.c);
+  ranked = {soi:sorted('soi'),collectif:sorted('collectif')};
+  /* garde-fou : si tout est réalisé dans une catégorie, on reprend la banque complète */
+  ['soi','collectif'].forEach(t=>{ if(!ranked[t].length) ranked[t]=BANK.filter(c=>c.s===state.session && c.type===t && !done.has(c.id)); });
+  ['soi','collectif'].forEach(t=>{ if(!ranked[t].length) ranked[t]=BANK.filter(c=>c.s===state.session && c.type===t); });
+  return A;
+}
+function raison(c,A){
+  const fams=famillesDe(c.id).filter(f=>A.aConsolider.has(f));
+  if(fams.length) return `Proposé pour consolider ${liste(fams.map(f=>DEV_LIB[f]))}, d'après vos auto-évaluations.`;
+  if(state.rapport==='discret' && EXPOSES.includes(c.id) && A.effetsNets>=2) return "Vos essais précédents ont produit des effets nets : ce challenge vous fait passer un cap.";
+  return '';
+}
+
+/* ---------- Affichage ---------- */
+function evalBlock(c){
+  const ev = evalOf(c.id);
+  const scales = EVAL_SCALES.map(s=>`<div class="ev-q"><div class="lab">${s.lab}</div>
+      <div class="scale" data-cid="${c.id}" data-k="${s.k}">${[1,2,3,4,5].map(n=>`<button class="${ev[s.k]==n?'on':''}" data-n="${n}">${n}</button>`).join('')}</div>
+      <div class="scale-legend"><span>${s.lo}</span><span>${s.hi}</span></div></div>`).join('');
+  const texts = EVAL_TEXTS.map(t=>`<div class="ev-q"><div class="lab">${t.lab}</div>
+      <textarea data-cid="${c.id}" data-k="${t.k}">${ev[t.k]?esc(ev[t.k]):''}</textarea></div>`).join('');
+  return `<details class="eval" ${Object.keys(ev).length?'open':''}>
+    <summary>Mon auto-évaluation</summary>
+    <p class="sub">À remplir après avoir réalisé le challenge. Vos réponses sont enregistrées automatiquement et orienteront vos prochains challenges.</p>
+    ${scales}${texts}
+    <div class="ev-sum" id="sum-${c.id}">${sumTxt(c.id)}</div>
+  </details>`;
+}
+function sumTxt(id){
+  const ev=evalOf(id); const vals=EVAL_SCALES.map(s=>+ev[s.k]).filter(Boolean);
+  if(!vals.length) return "Pas encore évalué.";
+  const avg=(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1).replace('.',',');
+  const r=+ev.realise||0;
+  const msg = r>=4 ? "Challenge réalisé : apportez vos observations à la prochaine session."
+            : r>=2 ? "Challenge engagé : il reste à le mener jusqu'au bout."
+            : "Pas encore réalisé : bloquez un créneau dans votre agenda dès maintenant.";
+  return `Score moyen : ${avg} / 5 (${vals.length} sur ${EVAL_SCALES.length} critères). ${msg}`;
+}
+function card(c,A){
+  const isSoi=c.type==='soi';
+  const dur = c.duree>=120?'2 h ou plus':c.duree===60?'environ 1 h':'environ 30 min';
+  const why = A?raison(c,A):'';
+  return `<div class="card ch">
+    <span class="tag ${isSoi?'soi':'col'}">${isSoi?'Challenge sur moi':'Challenge avec les autres'}</span>
+    <h3>${fill(c.titre)}</h3>
+    <div class="tool">Outil : ${c.outil}</div>
+    ${why?`<div class="reason">↻ ${why}</div>`:''}
+    <div class="why">${fill(c.pourquoi)}</div>
+    <h4>Votre mission</h4>
+    <ol>${c.mission.map(m=>`<li>${fill(m)}</li>`).join('')}</ol>
+    ${c.aide&&AIDES[c.aide]?`<details class="aide"><summary>${AIDES[c.aide].t}</summary><ul>${AIDES[c.aide].l.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}
+    <h4>Vous aurez réussi si…</h4>
+    <p style="margin:0">${fill(c.critere)}</p>
+    <h4>Question pour la prochaine session</h4>
+    <p style="margin:0"><em>${fill(c.debrief)}</em></p>
+    <div class="meta"><span>⏱ ${dur}</span><span>📅 Avant la prochaine session</span></div>
+    ${evalBlock(c)}
+  </div>`;
+}
+function bilanHTML(A, idsAffiches){
+  const autres = A.evalues.filter(id=>!idsAffiches.includes(id));
+  if(!autres.length && !saved.bilan) return '';
+  const items=[];
+  const real=autres.filter(id=>A.realises.includes(id));
+  const enc=autres.filter(id=>A.enCours.includes(id));
+  if(real.length) items.push(`Réalisé${real.length>1?'s':''} : ${liste(real.map(id=>'« '+fill(byId(id).titre)+' »'))}. Ces challenges ne vous sont plus proposés.`);
+  if(enc.length) items.push(`À terminer : ${liste(enc.map(id=>'« '+fill(byId(id).titre)+' »'))}. Vous pouvez le reprendre en parallèle.`);
+  if(A.aConsolider.size) items.push(`À consolider : ${liste([...A.aConsolider].map(f=>DEV_LIB[f]))}. Vos nouveaux challenges insistent sur ce point.`);
+  if(A.acquis.size) items.push(`Points d'appui : vous êtes à l'aise sur ${liste([...A.acquis].map(f=>DEV_LIB[f]))}. On vous oriente vers d'autres outils.`);
+  if(saved.bilan) items.push(`Votre bilan du ${new Date(saved.bilan.date).toLocaleDateString('fr-FR')} : vos priorités sont ${liste(bilanPriorites(saved.bilan.rep).map(x=>'« '+x.t.replace(/\.$/,'')+' »'))}. Vos challenges sont choisis pour les travailler.`);
+  if(state.rapport==='discret' && A.effetsNets>=2) items.push("Vos essais ont produit des effets nets : des challenges plus exposés peuvent désormais vous être proposés.");
+  return `<div class="card tips"><h4>Ce que vos auto-évaluations nous disent</h4><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+}
+
+function render(ids){
+  const A = analyseEvals();
+  let a,b;
+  if(ids){ a=byId(ids[0]); b=byId(ids[1]); }
+  else{ a = ranked.soi[offset % ranked.soi.length]; b = ranked.collectif[offset % ranked.collectif.length]; }
+  current=[a,b];
+  const p = document.getElementById('prenom').value.trim();
+  document.getElementById('resTitle').textContent = p ? `${p}, voici vos 2 challenges` : 'Voici vos 2 challenges';
+  const enj = state.enjeu.map(e=>ENJEU_LIB[e]);
+  document.getElementById('resSub').textContent = `Vos préoccupations : ${liste(enj)}. Un challenge pour travailler sur vous, un autre pour expérimenter avec les autres.`;
+  const terrain = document.getElementById('terrain').value.trim();
+  const fonction = document.getElementById('fonction').value.trim();
+  const tips = [TIPS_PROFIL[state.profil], TIPS_EXP[state.experience], TIPS_RAPPORT[state.rapport]].filter(Boolean);
+  const pistes = saved.pistes||[];
+  let intro = '';
+  if(terrain || fonction || tips.length || pistes.length){
+    intro = `<div class="card tips">
+      ${fonction?`<p style="margin:0 0 8px"><b>Votre rôle :</b> ${esc(fonction)}</p>`:''}
+      ${terrain?`<p style="margin:0 0 8px"><b>Votre terrain d'expérimentation :</b> « ${esc(terrain)} ». Appliquez-y au moins un des deux challenges.</p>`:''}
+      ${pistes.length?`<h4>Vos terrains d'expérimentation possibles</h4><ul>${pistes.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+      ${tips.length?`<h4>Conseils pour vous</h4><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
+    </div>`;
+  }
+  document.getElementById('cards').innerHTML = bilanHTML(A,[a.id,b.id]) + intro + card(a,A)+card(b,A);
+  const keep = (ids && saved.current && saved.current.ids && saved.current.ids.join()===[a.id,b.id].join()) ? saved.current : {};
+  saved.current = {session:state.session,enjeu:state.enjeu,situations:state.situations,temps:state.temps,terrain,ids:[a.id,b.id],offset,committed:keep.committed||null,done:keep.done||null};
+  save(); refreshStatus();
+}
+
+/* ---------- Challenges relevés, verrouillage et fin d'évaluation ---------- */
+const evalComplete = id => EVAL_SCALES.every(s=>+evalOf(id)[s.k]>0);
+const allEvalDone = () => !!(saved.current && saved.current.ids && saved.current.ids.every(evalComplete));
+const isLocked = () => !!(saved.current && saved.current.committed && !allEvalDone());
+function setLocked(lock){
+  ['nowCard','sessCard','go'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display=lock?'none':''; });
+  const lk=document.getElementById('lockNote');
+  if(lk) lk.style.display=lock?'block':'none';
+}
+function refreshStatus(){
+  const c=saved.current, box=document.getElementById('statusBox'); if(!box) return;
+  const committed = c && c.committed, done = allEvalDone();
+  document.getElementById('commitBtn').style.display = committed?'none':'block';
+  document.getElementById('other').style.display = committed?'none':'';
+  document.getElementById('restart').style.display = committed?'none':'';
+  if(committed && done && !c.done){ c.done=Date.now(); save(); }
+  if(!committed){
+    box.innerHTML=`<div class="card tips"><p style="margin:0">Ces challenges vous conviennent ? Cliquez sur <b>« Je relève ces 2 challenges »</b> : l'équipe pédagogique en sera informée, et ils resteront ouverts jusqu'à votre auto-évaluation.</p></div>`;
+  }else if(!done){
+    const reste=c.ids.filter(id=>!evalComplete(id)).length;
+    box.innerHTML=`<div class="card tips"><p style="margin:0">📌 <b>Challenges relevés le ${new Date(c.committed).toLocaleDateString('fr-FR')}.</b> Ils restent ouverts jusqu'à la fin de votre auto-évaluation : ${reste} challenge${reste>1?'s':''} à évaluer (les 4 notes de chaque challenge).</p></div>`;
+  }else{
+    box.innerHTML=`<div class="card" style="background:var(--ok-soft);border-color:var(--ok)"><p style="margin:0;color:var(--ok)">✅ <b>Auto-évaluation terminée.</b> Envoyez-la à l'équipe pédagogique avec le bouton ci-dessous. Vous pourrez ensuite recevoir de nouveaux challenges après la prochaine session.</p></div>`;
+  }
+  setLocked(isLocked());
+}
+function commitText(){
+  const c=saved.current, p=document.getElementById('prenom').value.trim();
+  let t=`CHALLENGES RELEVÉS${p?' — '+p:''}\n${SESSION_LIB[c.session]}\nLe ${new Date().toLocaleDateString('fr-FR')}\n\n`;
+  c.ids.forEach((id,i)=>{ t+=`${i+1}. ${fill(byId(id).titre)}\n`; });
+  if(c.terrain) t+=`\nTerrain d'expérimentation : ${c.terrain}\n`;
+  return t;
+}
+
+/* ---------- Événements auto-évaluation ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.scale[data-cid] button'); if(!b) return;
+  const box=b.parentElement, id=box.dataset.cid, k=box.dataset.k;
+  box.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  evalOf(id)[k]=+b.dataset.n; save();
+  document.getElementById('sum-'+id).textContent=sumTxt(id);
+  refreshStatus();
+});
+document.addEventListener('input',e=>{
+  const t=e.target; if(t.tagName!=='TEXTAREA'||!t.dataset.cid) return;
+  evalOf(t.dataset.cid)[t.dataset.k]=t.value; save();
+});
+
+/* ---------- Boutons ---------- */
+function saveProfile(){
+  saved.profile = {prenom:document.getElementById('prenom').value.trim(),fonction:document.getElementById('fonction').value.trim()};
+  PROFILE_KEYS.forEach(k=>saved.profile[k]=state[k]);
+  save();
+}
+document.getElementById('go').addEventListener('click',()=>{
+  const err=document.getElementById('err'); const miss=[];
+  if(!document.getElementById('prenom').value.trim()) miss.push('votre prénom');
+  if(!state.contexte) miss.push('votre univers');
+  if(!state.role) miss.push('votre fonction');
+  if(!state.equipe) miss.push('la taille de votre équipe');
+  if(!state.experience) miss.push('votre expérience');
+  if(!state.profil) miss.push('votre profil');
+  if(!state.rapport) miss.push('votre rapport aux nouveaux outils');
+  if(!state.enjeu.length) miss.push('au moins une préoccupation');
+  if(!state.situations.length) miss.push('au moins une situation');
+  if(!state.temps) miss.push('votre temps disponible');
+  if(!state.session) miss.push('la session suivie');
+  if(isLocked()){ err.textContent='Vous avez 2 challenges en cours : terminez leur auto-évaluation avant d\'en recevoir de nouveaux.'; return; }
+  if(miss.length){
+    err.textContent='Il manque : '+miss.join(', ')+'.';
+    if(PROFILE_KEYS.some(k=>!state[k]||(Array.isArray(state[k])&&false))) showProfile(true);
+    return;
+  }
+  err.textContent=''; saveProfile(); offset=0; rank(); render();
+  const r=document.getElementById('result'); r.style.display='block';
+  r.scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('other').addEventListener('click',()=>{
+  offset++; rank(); render();
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('restart').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+document.getElementById('commitBtn').addEventListener('click',e=>{
+  const p=document.getElementById('prenom').value.trim()||'stagiaire';
+  saved.current.committed=Date.now(); save();
+  const subject=`Challenges relevés · ${p} · ${SESSION_LIB[saved.current.session]}`, body=commitText();
+  e.currentTarget.href='mailto:christophe.massina@ffjudo.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  try{ navigator.clipboard.writeText(subject+'\n\n'+body).catch(()=>{}); }catch(err){}
+  copyNote('commitNote', subject+'\n\n'+body);
+  refreshStatus();
+});
+async function copyTxt(txt,ok){
+  const t=document.getElementById('toast');
+  try{await navigator.clipboard.writeText(txt);t.textContent=ok;}
+  catch(e){t.textContent='La copie n\'a pas fonctionné : sélectionnez le texte à la main.';}
+  setTimeout(()=>t.textContent='',4000);
+}
+document.getElementById('copy').addEventListener('click',()=>{
+  const txt = current.map((c,i)=>
+    `CHALLENGE ${i+1} — ${fill(c.titre)}\nOutil : ${c.outil}\n\n${fill(c.pourquoi)}\n\nMission :\n`+
+    c.mission.map((m,j)=>`${j+1}. ${fill(m)}`).join('\n')+
+    `\n\nVous aurez réussi si : ${fill(c.critere)}\nQuestion pour la prochaine session : ${fill(c.debrief)}`
+  ).join('\n\n———\n\n');
+  const terrainC = document.getElementById('terrain').value.trim();
+  const tipsC = [TIPS_PROFIL[state.profil], TIPS_EXP[state.experience], TIPS_RAPPORT[state.rapport]].filter(Boolean);
+  const head = (terrainC?`Mon terrain d'expérimentation : ${terrainC}\n`:'') + (tipsC.length?`Conseils :\n- ${tipsC.join('\n- ')}\n`:'');
+  copyTxt(head ? head+'\n———\n\n'+txt : txt, 'Challenges copiés. Collez-les dans vos notes ou un e-mail.');
+});
+function evalText(){
+  const p=document.getElementById('prenom').value.trim();
+  let txt = `AUTO-ÉVALUATION${p?' — '+p:''}\n${SESSION_LIB[state.session]}\n`;
+  current.forEach((c,i)=>{
+    const ev=evalOf(c.id);
+    txt += `\n———\nCHALLENGE ${i+1} — ${fill(c.titre)}\n`;
+    EVAL_SCALES.forEach(s=>{ txt += `${s.lab} : ${ev[s.k]?ev[s.k]+' / 5':'non renseigné'}\n`; });
+    EVAL_TEXTS.forEach(t=>{ txt += `${t.lab} : ${ev[t.k]?ev[t.k].trim():'—'}\n`; });
+    txt += sumTxt(c.id)+'\n';
+  });
+  return txt;
+}
+document.getElementById('copyEval').addEventListener('click',()=>copyTxt(evalText(),'Auto-évaluation copiée. Collez-la dans un e-mail ou vos notes.'));
+document.getElementById('mailEval').addEventListener('click',e=>{
+  const p=document.getElementById('prenom').value.trim();
+  const subject=`Auto-évaluation · ${p||'stagiaire'} · ${SESSION_LIB[state.session]}`;
+  let body=evalText(); if(body.length>1800) body=body.slice(0,1800)+'\n[…] (texte tronqué : complétez par un copier-coller si besoin)';
+  e.currentTarget.href='mailto:christophe.massina@ffjudo.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  /* filet de sécurité : copie automatique + texte affiché, au cas où la messagerie ne s'ouvre pas */
+  const full=evalText();
+  try{ navigator.clipboard.writeText(subject+'\n\n'+full).catch(()=>{}); }catch(err){}
+  const help=document.getElementById('mailHelp'); document.getElementById('mailTxt').value=subject+'\n\n'+full;
+  help.style.display='block';
+});
+
+/* ---------- Profil enregistré : accueil ---------- */
+function showProfile(show){
+  document.getElementById('profileCard').style.display = show?'block':'none';
+  document.getElementById('nowTitle').textContent = show?'2. En ce moment':'1. En ce moment';
+  document.getElementById('sessTitle').textContent = show?'3. La session que vous venez de suivre':'2. La session que vous venez de suivre';
+}
+document.getElementById('wEdit').addEventListener('click',()=>{
+  showProfile(true); document.getElementById('codeCard').style.display='block'; document.getElementById('profileCard').scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('wResume').addEventListener('click',()=>{
+  const c=saved.current; if(!c) return;
+  state.session=c.session; state.enjeu=c.enjeu||[]; state.situations=c.situations||[]; state.temps=c.temps;
+  document.getElementById('terrain').value=c.terrain||'';
+  offset=c.offset||0; paintChips(); rank(); render(c.ids);
+  const r=document.getElementById('result'); r.style.display='block';
+  r.scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* Applique un profil déchiffré et le garde : sur l'appareil, et dans l'adresse de la page (#c-CODE) */
+function applyCodeProfile(P, code){
+  document.getElementById('prenom').value=P.prenom||'';
+  document.getElementById('fonction').value=P.fonction||'';
+  ['contexte','role','equipe','experience','dev'].forEach(k=>{ if(P[k]!==undefined) state[k]=P[k]; });
+  if(P.enjeu && !state.enjeu.length) state.enjeu=P.enjeu.slice();
+  saved.pistes = P.pistes||[];
+  saved.code = code;
+  saved.profileSrc = JSON.stringify(P);
+  saved.profile = Object.assign({}, saved.profile||{}, {prenom:P.prenom||'',fonction:P.fonction||''});
+  PROFILE_KEYS.forEach(k=>{ if(state[k]!==null && state[k]!==undefined) saved.profile[k]=state[k]; });
+  save();
+  try{ if(location.hash!=='#c-'+code) location.hash='c-'+code; }catch(e){}
+  paintChips();
+}
+const normCode = s => String(s||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+document.getElementById('codeGo').addEventListener('click', async ()=>{
+  const msg=document.getElementById('codeMsg'), btn=document.getElementById('codeGo');
+  msg.style.color='var(--muted)'; msg.textContent='Vérification…'; btn.disabled=true;
+  const k = normCode(document.getElementById('code').value);
+  const P = await tryCode(k);
+  btn.disabled=false;
+  if(!P){ msg.style.color='var(--accent)'; msg.textContent="Code non reconnu. Vérifiez-le, ou remplissez simplement les questions."; return; }
+  applyCodeProfile(P, k); showProfile(true);
+  msg.style.color='var(--ok)';
+  msg.textContent=`Bienvenue ${P.prenom} ! Votre profil est pré-rempli : vérifiez-le et répondez aux questions restantes. Votre code est maintenant enregistré : ajoutez cette page à vos favoris pour ne plus avoir à le saisir.`;
+  document.getElementById('profileCard').scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.scale[data-bk] button'); if(!b) return;
+  const box=b.parentElement; box.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  bilanRep[box.dataset.bk]=+b.dataset.n;
+});
+document.getElementById('bilanOpen').addEventListener('click',()=>{
+  renderBilanQs(); const s=document.getElementById('bilanSec'); s.style.display='block';
+  if(saved.bilan) renderBilanRes();
+  s.scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('bilanGo').addEventListener('click',()=>{
+  const manque=BILAN_ITEMS.filter(i=>!bilanRep[i.k]).length;
+  const err=document.getElementById('bilanErr');
+  if(manque){ err.textContent=`Il reste ${manque} phrase${manque>1?'s':''} sans réponse.`; return; }
+  err.textContent='';
+  const precedent = saved.bilan && saved.bilan.date && (Date.now()-saved.bilan.date > 7*864e5) ? {date:saved.bilan.date,rep:saved.bilan.rep} : (saved.bilan&&saved.bilan.precedent)||null;
+  saved.bilan={date:Date.now(),rep:{...bilanRep},libre:document.getElementById('bilanLibre').value.trim(),precedent};
+  appliquerBilan(); renderBilanRes();
+  document.getElementById('bilanRes').scrollIntoView({behavior:'smooth',block:'start'});
+});
+if(bilanDispo()){
+  document.getElementById('bilanEntry').style.display='block';
+  if(saved.bilan){ document.getElementById('bilanOpen').textContent='Revoir ou refaire mon bilan'; }
+}
+if(location.hash==='#bilan'){ setTimeout(()=>document.getElementById('bilanOpen').click(),50); }
+paintChips();
+function welcome(){
+  const P=saved.profile;
+  if(!P || !P.contexte) return;
+  document.getElementById('prenom').value=P.prenom||'';
+  document.getElementById('fonction').value=P.fonction||'';
+  PROFILE_KEYS.forEach(k=>state[k]=P[k]!==undefined?P[k]:state[k]);
+  if(!Array.isArray(state.dev)) state.dev=[];
+  paintChips(); showProfile(false);
+  document.getElementById('codeCard').style.display='none';
+  const w=document.getElementById('welcome'); w.style.display='block';
+  document.getElementById('intro').textContent="Votre profil est enregistré : indiquez simplement où vous en êtes et la session suivie.";
+  document.getElementById('wTitle').textContent = P.prenom?`Bon retour, ${P.prenom}`:'Bon retour';
+  const bits=[P.fonction, LIB.contexte[P.contexte], LIB.equipe[P.equipe], LIB.profil[P.profil]].filter(Boolean);
+  document.getElementById('wProfile').textContent = 'Votre profil : '+bits.join(' · ');
+  if(saved.current && saved.current.ids){
+    const n = saved.current.ids.filter(id=>(+evalOf(id).realise||0)>=4).length;
+    const wc=document.getElementById('wCurrent'); wc.style.display='block';
+    wc.textContent = n===2
+      ? `Vos 2 challenges (${SESSION_LIB[saved.current.session]}) sont réalisés. Vos auto-évaluations orienteront les prochains.`
+      : `Challenges en cours (${SESSION_LIB[saved.current.session]}) : ${n} sur 2 réalisé${n>1?'s':''}. Pensez à les évaluer : vos prochains challenges en tiendront compte.`;
+    document.getElementById('wResume').style.display='inline-block';
+    if(isLocked()) document.getElementById('wResume').click();
+  }
+}
+document.getElementById('wipeAsk').addEventListener('click',()=>{document.getElementById('wipeBox').style.display='block';});
+document.getElementById('wipeNo').addEventListener('click',()=>{document.getElementById('wipeBox').style.display='none';});
+document.getElementById('wipeYes').addEventListener('click',()=>{
+  saved={resets:saved.resets||[]}; save();
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){ location.hash=''; }
+  location.reload();
+});
+(async function init(){
+  const m = (location.hash||'').match(/^#c-([A-Za-z0-9]{6})$/);
+  const hashCode = m ? normCode(m[1]) : null;
+  /* Lien personnel (#c-CODE) : on retrouve le profil même si l'appareil n'a rien gardé */
+  if(hashCode && (!saved.profile || !saved.profile.contexte || saved.code!==hashCode)){
+    const P = await tryCode(hashCode);
+    if(P){ applyCodeProfile(P, hashCode); }
+  } else if(saved.code){
+    /* Profil mis à jour par l'équipe pédagogique : on applique la nouvelle version */
+    const P = await tryCode(saved.code);
+    if(P && JSON.stringify(P)!==saved.profileSrc){
+      const keepEnjeu = state.enjeu.slice();
+      ['prenom','fonction','contexte','role','equipe','experience','dev'].forEach(k=>{ if(P[k]!==undefined) saved.profile[k]=P[k]; });
+      saved.pistes=P.pistes||[]; saved.profileSrc=JSON.stringify(P); save();
+      ['contexte','role','equipe','experience','dev'].forEach(k=>{ if(P[k]!==undefined) state[k]=P[k]; });
+      document.getElementById('prenom').value=P.prenom||''; document.getElementById('fonction').value=P.fonction||'';
+      state.enjeu=keepEnjeu; paintChips();
+    }
+  }
+  /* Profil gardé sur l'appareil avec un code : on remet le code dans l'adresse pour les favoris */
+  if(!hashCode && saved.code && location.hash!=='#bilan'){ try{ location.hash='c-'+saved.code; }catch(e){} }
+  welcome();
+})();
+</script>
+</body>
+</html>
