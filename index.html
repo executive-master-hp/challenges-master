@@ -388,7 +388,7 @@ footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
 <div class="tabpane" id="tab-autoeval" style="display:none">
   <div class="card">
     <h2 class="step-title">Grille d'auto-évaluation · Modules 2 &amp; 3</h2>
-    <p class="step-sub">Une fiche à chacun des 5 moments du parcours : 15 janvier (point de départ), 02 avril, 22 juin, 22 septembre et 15 octobre (bilan final). Choisissez une seule réponse par ligne. Les scores sont descriptifs et servent votre réflexion : ils ne constituent pas une note.</p>
+    <p class="step-sub">Une fiche à chacun des 5 moments du parcours : 15 décembre (point de départ), 02 avril, 22 juin, 22 septembre et 15 octobre (bilan final). Choisissez une seule réponse par ligne. Les scores sont descriptifs et servent votre réflexion : ils ne constituent pas une note.</p>
     <div class="q"><label class="title">Je prépare</label><div class="chips" id="gModule"></div></div>
     <div class="q"><label class="title">Moment</label><div class="chips" id="gMoment"></div></div>
     <div class="gscale"><span><b>1</b> Pas encore</span><span><b>2</b> En partie</span><span><b>3</b> Le plus souvent</span><span><b>4</b> Pleinement</span></div>
@@ -1297,19 +1297,48 @@ const G_GROUPS=[
 ];
 const G_LABELS=["Pas encore","En partie","Le plus souvent","Pleinement"];
 const G_REFL=["Ce que cette auto-évaluation me fait comprendre de moi","Un point fort que je veux consolider","Un point de vigilance que je m’engage à travailler","Ce qui a bougé depuis ma dernière fiche"];
-const G_MODULES=["Module 2","Module 3"], G_MOMENTS=["15 janvier","02 avril","22 juin","22 septembre","15 octobre"];
+const G_MODULES=["Module 2","Module 3"], G_MOMENTS=["15 décembre","02 avril","22 juin","22 septembre","15 octobre"];
+const G_DATES={"15 décembre":"2026-12-15","02 avril":"2027-04-02","22 juin":"2027-06-22","22 septembre":"2027-09-22","15 octobre":"2027-10-15"};
+const gDateLong=m=>new Date(G_DATES[m]+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+function gProchain(m){ const i=G_MOMENTS.indexOf(m); return i>=0&&i<G_MOMENTS.length-1? G_MOMENTS[i+1] : null; }
 let gIdx=0; G_GROUPS.forEach(g=>{ g.ids=g.items.map(()=>gIdx++); });
 const G_TOTAL=gIdx;
 let gSel={module:null,moment:null}, gRep={notes:Array(G_TOTAL).fill(null),refl:["","","",""]};
 const gFiche=()=> (saved.grilles||[]).find(f=>f.module===gSel.module && f.moment===gSel.moment);
 const gAvg=(notes,ids)=> ids.every(i=>notes[i])? ids.reduce((s,i)=>s+notes[i],0)/ids.length : null;
 const gFmt=v=> v===null?'—':v.toFixed(2).replace('.',',');
+function gRappelHtml(f){
+  const nx=gProchain(f.moment);
+  if(!nx) return `<div class="card"><p style="margin:0">🏁 <b>C'était votre dernière fiche du parcours.</b> Retrouvez l'ensemble de votre progression dans l'onglet « Mon évolution ».</p></div>`;
+  const deja=(saved.rappels||{})[nx];
+  return `<div class="card"><h3 style="margin:0 0 6px">📅 Prochaine auto-évaluation : ${gDateLong(nx)}</h3>
+  ${deja?`<p style="margin:0;color:var(--ok)">✅ Rappel programmé : un e-mail vous sera envoyé le ${new Date(G_DATES[nx]+"T12:00:00").toLocaleDateString('fr-FR')} à l'adresse <b>${esc(deja)}</b>.</p>`
+  :`<p class="step-sub" style="margin:0 0 10px">Voulez-vous recevoir un rappel par e-mail ce jour-là, avec le lien vers votre page ?</p>
+  <input id="gMail" type="email" autocomplete="email" placeholder="votre.adresse@exemple.fr" value="${esc(saved.email||'')}" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fbfaf7;box-sizing:border-box">
+  <button id="gMailBtn" class="full primary" style="margin-top:10px">📩 Recevoir un rappel par e-mail</button>
+  <p id="gMailMsg" style="margin:8px 0 0;font-size:14px"></p>
+  <p style="margin:8px 0 0;font-size:12px;color:var(--muted)">Votre adresse sert uniquement à l'envoi de ces rappels par l'équipe pédagogique du master.</p>`}</div>`;
+}
+function gRappelBind(f){
+  const b=document.getElementById('gMailBtn'); if(!b) return;
+  b.onclick=async()=>{
+    const nx=gProchain(f.moment), mail=document.getElementById('gMail').value.trim(), msg=document.getElementById('gMailMsg');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){ msg.style.color='var(--accent)'; msg.textContent="Merci d'indiquer une adresse e-mail valide."; return; }
+    if(!SUIVI_URL){ msg.style.color='var(--accent)'; msg.textContent="Les rappels ne sont pas encore activés."; return; }
+    b.disabled=true; msg.style.color=''; msg.textContent='Envoi en cours…';
+    let ok=false;
+    try{ const r=await fetch(SUIVI_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({etape:'Rappel',prenom:(saved.profile&&saved.profile.prenom)||'',code:saved.code||'',email:mail,moment:nx,date:G_DATES[nx]})}); ok=(await r.text()).trim()==='ok'; }catch(e){}
+    if(!ok){ b.disabled=false; msg.style.color='var(--accent)'; msg.textContent="L'enregistrement du rappel n'a pas abouti. Vérifiez votre connexion et réessayez."; return; }
+    saved.email=mail; saved.rappels=saved.rappels||{}; saved.rappels[nx]=mail; save(); renderGrille();
+  };
+}
 function renderGrille(){
   const chips=(id,opts,key)=>{ document.getElementById(id).innerHTML=opts.map(o=>`<button class="chip ${gSel[key]===o?'on':''}" data-g${key}="${o}">${o}</button>`).join('');
     document.querySelectorAll(`[data-g${key}]`).forEach(b=>b.onclick=()=>{ gSel[key]=b.getAttribute('data-g'+key); const f=gFiche(); gRep= f?{notes:f.notes.slice(),refl:f.refl.slice()}:(gRep.locked?{notes:Array(G_TOTAL).fill(null),refl:["","","",""]}:gRep); gRep.locked=!!f; renderGrille(); }); };
   chips('gModule',G_MODULES,'module'); chips('gMoment',G_MOMENTS,'moment');
   const f=gFiche(), ro=!!f;
-  document.getElementById('gEtat').innerHTML = ro ? `<div class="card" style="background:var(--ok-soft);border-color:var(--ok)"><p style="margin:0;color:var(--ok)">🔒 <b>Fiche enregistrée le ${new Date(f.date).toLocaleDateString('fr-FR')}</b> et transmise à l'équipe pédagogique. Vous pouvez la relire, mais plus la modifier. Votre progression est visible dans l'onglet « Mon évolution ».</p></div>` : '';
+  document.getElementById('gEtat').innerHTML = ro ? `<div class="card" style="background:var(--ok-soft);border-color:var(--ok)"><p style="margin:0;color:var(--ok)">🔒 <b>Fiche enregistrée le ${new Date(f.date).toLocaleDateString('fr-FR')}</b> et transmise à l'équipe pédagogique. Vous pouvez la relire, mais plus la modifier. Votre progression est visible dans l'onglet « Mon évolution ».</p></div>${gRappelHtml(f)}` : '';
+  if(ro) gRappelBind(f);
   const n=gRep.notes; 
   document.getElementById('gGrille').innerHTML = G_GROUPS.map((g,k)=>`<div class="card ggroup"><span class="gscore">${gFmt(gAvg(n,g.ids))} / 4</span><h3>${k+1}. ${g.name}</h3><div class="gsub">${g.sub}</div>
     ${g.items.map((it,j)=>{const id=g.ids[j]; return `<div class="gcrit"><div class="lab">${it}</div><div class="gch">${[1,2,3,4].map(v=>`<button class="${n[id]===v?'on':''}" data-gi="${id}" data-gv="${v}" ${ro?'disabled':''}><b>${v}</b>${G_LABELS[v-1]}</button>`).join('')}</div></div>`;}).join('')}</div>`).join('');
@@ -1349,7 +1378,7 @@ document.getElementById('gSave').addEventListener('click',async()=>{
 const EVO_COLORS=['#257de0','#f47230','#00b894','#f2a600','#ee7fac'];
 function evoChart(fiches){
   const W=360,H=240,ml=24,mr=16,mt=22,mb=44, iw=W-ml-mr, ih=H-mt-mb;
-  const court=m=>({'15 janvier':'janv.','02 avril':'avril','22 juin':'juin','22 septembre':'sept.','15 octobre':'oct.'}[m]||m);
+  const court=m=>({'15 décembre':'déc.','02 avril':'avril','22 juin':'juin','22 septembre':'sept.','15 octobre':'oct.'}[m]||m);
   const n=fiches.length, x=i=> ml + (n===1? iw/2 : i*iw/(n-1)), y=v=> mt + ih - (v-1)/3*ih;
   let g='';
   [1,2,3,4].forEach(v=>{ g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="#e3ddd3" stroke-width="1"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5d6577">${v}</text>`; });
