@@ -100,8 +100,9 @@ button.main{width:100%;background:var(--accent);color:#fff;border:0;border-radiu
 .prio{border-left:4px solid var(--accent);padding:8px 12px;margin:10px 0;background:#fff;border-radius:0 10px 10px 0}
 .prio b{color:var(--navy)}
 .prio small{display:block;color:var(--muted);margin-top:3px}
-.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:var(--bg);padding:8px 0 10px;margin-bottom:8px}
-.tab{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 6px;font:600 14.5px Inter,sans-serif;color:var(--navy);cursor:pointer}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:var(--bg);padding:8px 0 10px;margin-bottom:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;white-space:nowrap;padding-left:14px!important;padding-right:14px!important;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 6px;font:600 14.5px Inter,sans-serif;color:var(--navy);cursor:pointer}
 .tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .qz{margin-bottom:14px}
 .qz .qn{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -113,6 +114,29 @@ button.main{width:100%;background:var(--accent);color:#fff;border:0;border-radiu
 .qopt.ko{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .qopt:disabled{cursor:default}
 .qexp{font-size:14.5px;background:#f8f5ef;border-radius:10px;padding:10px 12px;margin-top:4px}
+.gscale{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:13px;color:var(--muted)}
+.gscale span{border:1px dashed var(--line);border-radius:8px;padding:6px;text-align:center}.gscale b{color:var(--navy)}
+.ggroup h3{font-family:Fraunces,Georgia,serif;color:var(--navy);font-size:18px;margin:0}
+.ggroup .gsub{font-size:13.5px;color:var(--muted);font-style:italic;margin:2px 0 6px}
+.ggroup .gscore{float:right;font-weight:700;color:var(--navy);font-size:14px}
+.gcrit{border-top:1px solid var(--line);padding:12px 0 4px}
+.gcrit .lab{font-size:15px;margin-bottom:8px}
+.gch{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.gch button{border:1px solid var(--line);background:#fbfaf7;border-radius:8px;padding:6px 2px;font:13px Inter,sans-serif;color:var(--ink);cursor:pointer;line-height:1.2}
+.gch button b{display:block;font-size:17px;color:var(--navy)}
+.gch button.on{background:var(--navy);color:#fff;border-color:var(--navy)}.gch button.on b{color:#fff}
+.gch button:disabled{cursor:default}
+.gbar{display:grid;grid-template-columns:1fr 70px;gap:4px 10px;align-items:center;font-size:14.5px;margin:8px 0}
+.gbar .tr{grid-column:1/3;height:10px;background:#ece6dc;border-radius:5px;overflow:hidden}.gbar .tr i{display:block;height:100%;background:var(--navy);border-radius:5px}
+.gbar.tot{font-weight:700}
+.evo-chart{width:100%;height:auto;display:block}
+.evo-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--ink);margin:6px 0 4px}
+.evo-legend span{display:inline-flex;align-items:center;gap:6px}
+.evo-legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.evo-tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.08);display:none;min-width:170px}
+table.evo{width:100%;border-collapse:collapse;font-size:13.5px}
+table.evo th,table.evo td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
+table.evo th:first-child,table.evo td:first-child{text-align:left}
 footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
 @media (max-width:480px){h1{font-size:25px}.actions{grid-template-columns:1fr}}
 </style>
@@ -128,8 +152,10 @@ footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
 <nav class="tabs" id="tabs">
   <button class="tab on" data-tab="challenges">Mes challenges</button>
   <button class="tab" data-tab="bilan">Mon bilan</button>
+  <button class="tab" data-tab="autoeval">Auto-évaluation</button>
   <button class="tab" data-tab="quiz">Quiz</button>
   <button class="tab" data-tab="avis">Mon avis</button>
+  <button class="tab" data-tab="evolution">Mon évolution</button>
 </nav>
 
 <div class="tabpane" id="tab-challenges">
@@ -357,6 +383,33 @@ footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
   <button class="main" id="avisGo">Envoyer mon avis</button>
   <div class="err" id="avisErr"></div>
   <div id="avisMerci"></div>
+</div>
+
+<div class="tabpane" id="tab-autoeval" style="display:none">
+  <div class="card">
+    <h2 class="step-title">Grille d'auto-évaluation · Modules 2 &amp; 3</h2>
+    <p class="step-sub">Une fiche par moment. Choisissez une seule réponse par ligne. Les scores sont descriptifs et servent votre réflexion : ils ne constituent pas une note.</p>
+    <div class="q"><label class="title">Je prépare</label><div class="chips" id="gModule"></div></div>
+    <div class="q"><label class="title">Moment</label><div class="chips" id="gMoment"></div></div>
+    <div class="gscale"><span><b>1</b> Pas encore</span><span><b>2</b> En partie</span><span><b>3</b> Le plus souvent</span><span><b>4</b> Pleinement</span></div>
+  </div>
+  <div id="gEtat"></div>
+  <div id="gGrille"></div>
+  <div class="card" id="gRefl"></div>
+  <div class="card" id="gSynth"></div>
+  <div class="actions" id="gActions">
+    <button class="full primary" id="gSave">💾 Enregistrer ma fiche</button>
+    <button class="full" id="gPrint">Imprimer / enregistrer en PDF</button>
+  </div>
+  <div class="toast" id="gToast"></div>
+</div>
+
+<div class="tabpane" id="tab-evolution" style="display:none">
+  <div class="card">
+    <h2 class="step-title">Mon évolution</h2>
+    <p class="step-sub">Vos fiches d'auto-évaluation successives, vos challenges, vos quiz et votre bilan, au fur et à mesure du master.</p>
+  </div>
+  <div id="evoBody"></div>
 </div>
 
 <div class="tabpane" id="tab-quiz" style="display:none">
@@ -1188,6 +1241,9 @@ function showTab(t){
   document.querySelectorAll('.tabpane').forEach(p=>p.style.display = p.id==='tab-'+t ? '' : 'none');
   if(t==='quiz') renderQuiz();
   if(t==='avis') renderAvis();
+  if(t==='autoeval') renderGrille();
+  if(t==='evolution') renderEvolution();
+  try{ document.querySelector('.tab.on').scrollIntoView({inline:'center',block:'nearest'}); }catch(e){}
   if(t==='bilan' && bilanDispo()){ document.getElementById('bilanClosed').style.display='none'; }
   window.scrollTo({top:0});
 }
@@ -1230,6 +1286,112 @@ document.getElementById('avisGo').addEventListener('click',()=>{
   try{ fetch(SUIVI_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({etape:'Satisfaction',session:SESSION_LIB[avisSession],reponses:rep})}).catch(()=>{}); }catch(e){}
   saved.avis=saved.avis||{}; saved.avis[avisSession]=Date.now(); save(); avisRep={}; renderAvis(); window.scrollTo({top:0,behavior:'smooth'});
 });
+
+/* ---------- Auto-évaluation (grille des modules 2 et 3) ---------- */
+const G_GROUPS=[
+ {name:"Ma situation et ses enjeux",sub:"Ce que j’ai compris de la situation",items:["J’ai choisi une situation significative et réelle","J’identifie les enjeux humains et collectifs","Je distingue faits, interprétations et ressentis","Je repère les acteurs, leurs intérêts et les contraintes"]},
+ {name:"Ma communication",sub:"Ce que ma manière de communiquer a réellement produit",items:["J’analyse ce que j’ai dit, montré, laissé entendre","J’identifie l’écart entre mon intention et l’effet produit","J’adapte mon écoute, mon questionnement et mes feedbacks"]},
+ {name:"Ma posture et mes décisions",sub:"Ce que la situation révèle de ma posture",items:["Je suis capable de nommer ma posture à ce moment-là","Je relie mes choix à mes valeurs et à mes croyances","J’argumente mes décisions au regard de l’objectif et du contexte","J’assume mes choix, même imparfaits"]},
+ {name:"Mon impact",sub:"Sur l’individu, le collectif, le système",items:["J’analyse les réactions individuelles et la dynamique collective","Je comprends les résistances et ce qu’elles protègent","Je fais le lien entre climat relationnel et performance"]},
+ {name:"Ma réflexivité",sub:"Ce que j’en apprends",items:["Je reconnais ce qui n’a pas fonctionné","Je sais ce que je ferais différemment aujourd’hui","Je relie ma pratique aux outils du cursus","J’en tire des enseignements transférables à d’autres contextes"]}
+];
+const G_LABELS=["Pas encore","En partie","Le plus souvent","Pleinement"];
+const G_REFL=["Ce que cette auto-évaluation me fait comprendre de moi","Un point fort que je veux consolider","Un point de vigilance que je m’engage à travailler","Ce qui a bougé depuis ma dernière fiche"];
+const G_MODULES=["Module 2","Module 3"], G_MOMENTS=["02 avril","22 juin","22 septembre"];
+let gIdx=0; G_GROUPS.forEach(g=>{ g.ids=g.items.map(()=>gIdx++); });
+const G_TOTAL=gIdx;
+let gSel={module:null,moment:null}, gRep={notes:Array(G_TOTAL).fill(null),refl:["","","",""]};
+const gFiche=()=> (saved.grilles||[]).find(f=>f.module===gSel.module && f.moment===gSel.moment);
+const gAvg=(notes,ids)=> ids.every(i=>notes[i])? ids.reduce((s,i)=>s+notes[i],0)/ids.length : null;
+const gFmt=v=> v===null?'—':v.toFixed(2).replace('.',',');
+function renderGrille(){
+  const chips=(id,opts,key)=>{ document.getElementById(id).innerHTML=opts.map(o=>`<button class="chip ${gSel[key]===o?'on':''}" data-g${key}="${o}">${o}</button>`).join('');
+    document.querySelectorAll(`[data-g${key}]`).forEach(b=>b.onclick=()=>{ gSel[key]=b.getAttribute('data-g'+key); const f=gFiche(); gRep= f?{notes:f.notes.slice(),refl:f.refl.slice()}:(gRep.locked?{notes:Array(G_TOTAL).fill(null),refl:["","","",""]}:gRep); gRep.locked=!!f; renderGrille(); }); };
+  chips('gModule',G_MODULES,'module'); chips('gMoment',G_MOMENTS,'moment');
+  const f=gFiche(), ro=!!f;
+  document.getElementById('gEtat').innerHTML = ro ? `<div class="card" style="background:var(--ok-soft);border-color:var(--ok)"><p style="margin:0;color:var(--ok)">🔒 <b>Fiche enregistrée le ${new Date(f.date).toLocaleDateString('fr-FR')}</b> et transmise à l'équipe pédagogique. Vous pouvez la relire, mais plus la modifier. Votre progression est visible dans l'onglet « Mon évolution ».</p></div>` : '';
+  const n=gRep.notes; 
+  document.getElementById('gGrille').innerHTML = G_GROUPS.map((g,k)=>`<div class="card ggroup"><span class="gscore">${gFmt(gAvg(n,g.ids))} / 4</span><h3>${k+1}. ${g.name}</h3><div class="gsub">${g.sub}</div>
+    ${g.items.map((it,j)=>{const id=g.ids[j]; return `<div class="gcrit"><div class="lab">${it}</div><div class="gch">${[1,2,3,4].map(v=>`<button class="${n[id]===v?'on':''}" data-gi="${id}" data-gv="${v}" ${ro?'disabled':''}><b>${v}</b>${G_LABELS[v-1]}</button>`).join('')}</div></div>`;}).join('')}</div>`).join('');
+  document.getElementById('gRefl').innerHTML = `<h2 class="step-title">Ce que je retiens</h2><p class="step-sub">Quelques lignes suffisent.</p>`+G_REFL.map((t,i)=>`<div class="ev-q"><div class="lab" style="font-weight:600">${t}</div><textarea data-gr="${i}" ${ro?'readonly':''} style="width:100%;min-height:70px;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:${ro?'#f3f1ec':'#fbfaf7'}">${esc(gRep.refl[i]||'')}</textarea></div>`).join('');
+  const nb=n.filter(Boolean).length;
+  document.getElementById('gSynth').innerHTML = `<h2 class="step-title">Synthèse de ma fiche</h2><p class="step-sub">${nb} / ${G_TOTAL} critères renseignés. Une moyenne n'est calculée que lorsque tous les critères de la dimension sont renseignés.</p>`+
+    G_GROUPS.map((g,k)=>{const v=gAvg(n,g.ids); return `<div class="gbar"><span>${k+1}. ${g.name}</span><b style="text-align:right">${gFmt(v)} / 4</b><div class="tr"><i style="width:${v?v/4*100:0}%"></i></div></div>`;}).join('')+
+    (()=>{const v=gAvg(n,[...Array(G_TOTAL).keys()]); return `<div class="gbar tot"><span>Moyenne générale</span><b style="text-align:right">${gFmt(v)} / 4</b><div class="tr"><i style="width:${v?v/4*100:0}%"></i></div></div>`;})();
+  document.getElementById('gSave').style.display = ro?'none':'block';
+  document.querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>{ gRep.notes[+b.dataset.gi]=+b.dataset.gv; const y=window.scrollY; renderGrille(); window.scrollTo({top:y}); });
+  document.querySelectorAll('textarea[data-gr]').forEach(t=>t.oninput=()=>{ gRep.refl[+t.dataset.gr]=t.value; });
+}
+document.getElementById('gPrint').addEventListener('click',()=>{ try{ window.print(); }catch(e){} });
+document.getElementById('gSave').addEventListener('click',async()=>{
+  const t=document.getElementById('gToast'); t.style.color='var(--accent)';
+  const manque=[]; if(!gSel.module) manque.push('le module'); if(!gSel.moment) manque.push('le moment');
+  const vides=gRep.notes.filter(v=>!v).length; if(vides) manque.push(`${vides} critère${vides>1?'s':''}`);
+  if(manque.length){ t.textContent='Il reste à renseigner : '+manque.join(', ')+'.'; return; }
+  if(gFiche()){ t.textContent='Une fiche est déjà enregistrée pour ce moment.'; return; }
+  const btn=document.getElementById('gSave'); btn.disabled=true; btn.textContent='Enregistrement en cours…';
+  const dims=G_GROUPS.map(g=>Math.round(gAvg(gRep.notes,g.ids)*100)/100);
+  const moy=Math.round(gAvg(gRep.notes,[...Array(G_TOTAL).keys()])*100)/100;
+  const prenom=(document.getElementById('prenom').value.trim())||(saved.profile&&saved.profile.prenom)||'';
+  let ok=false;
+  try{
+    const r=await fetch(SUIVI_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({etape:'Grille',prenom,code:saved.code||'',module:gSel.module,moment:gSel.moment,dims,moyenne:moy,notes:gRep.notes,reflexions:gRep.refl})});
+    ok = r.ok && /ok/.test(await r.text());
+  }catch(e){ ok=false; }
+  btn.disabled=false; btn.textContent='💾 Enregistrer ma fiche';
+  if(!ok){ t.textContent="L'enregistrement n'a pas abouti. Vérifiez votre connexion internet, puis cliquez à nouveau sur « Enregistrer ma fiche »."; return; }
+  t.textContent='';
+  saved.grilles=saved.grilles||[]; saved.grilles.push({module:gSel.module,moment:gSel.moment,date:Date.now(),notes:gRep.notes.slice(),refl:gRep.refl.slice(),dims,moyenne:moy});
+  save(); gRep.locked=true; renderGrille(); window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* ---------- Mon évolution ---------- */
+const EVO_COLORS=['#257de0','#f47230','#00b894','#f2a600','#ee7fac'];
+function evoChart(fiches){
+  const W=360,H=230,ml=24,mr=16,mt=22,mb=34, iw=W-ml-mr, ih=H-mt-mb;
+  const court=m=>({'02 avril':'avril','22 juin':'juin','22 septembre':'sept.'}[m]||m);
+  const n=fiches.length, x=i=> ml + (n===1? iw/2 : i*iw/(n-1)), y=v=> mt + ih - (v-1)/3*ih;
+  let g='';
+  [1,2,3,4].forEach(v=>{ g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="#e3ddd3" stroke-width="1"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5d6577">${v}</text>`; });
+  fiches.forEach((f,i)=>{ const a = n===1?'middle':(i===0?'start':(i===n-1?'end':'middle')); g+=`<text x="${x(i)}" y="${H-mb+20}" text-anchor="${a}" font-size="11" fill="#5d6577">${f.module.replace('Module ','M')} · ${court(f.moment)}</text>`; });
+  const serie=(vals,col,w,r)=>{ let s=''; if(n>1) s+=`<polyline fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" points="${vals.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
+    vals.forEach((v,i)=>{ s+=`<circle cx="${x(i)}" cy="${y(v)}" r="${r}" fill="${col}" stroke="#fff" stroke-width="2"/>`; }); return s; };
+  G_GROUPS.forEach((gr,k)=>{ g+=serie(fiches.map(f=>f.dims[k]),EVO_COLORS[k],2,4.5); });
+  g+=serie(fiches.map(f=>f.moyenne),'#16284a',3.5,6);
+  const last=fiches[n-1]; g+=`<text x="${n===1?x(0):x(n-1)}" y="${Math.max(y(last.moyenne)-12,12)}" text-anchor="${n===1?'middle':'end'}" font-size="11.5" font-weight="700" fill="#1b2333">${gFmt(last.moyenne)}</text>`;
+  fiches.forEach((f,i)=>{ g+=`<rect x="${x(i)-Math.max(iw/(2*Math.max(n-1,1)),20)}" y="${mt}" width="${Math.max(iw/Math.max(n-1,1),40)}" height="${ih}" fill="transparent" data-evo="${i}"/>`; });
+  return `<div style="position:relative"><svg class="evo-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution de vos moyennes d'auto-évaluation, sur 4">${g}</svg><div class="evo-tip" id="evoTip"></div></div>`;
+}
+function renderEvolution(){
+  const fiches=(saved.grilles||[]).slice().sort((a,b)=>a.date-b.date);
+  let html='';
+  html+=`<div class="card"><h2 class="step-title">Ma grille d'auto-évaluation</h2>`;
+  if(!fiches.length){ html+=`<p class="step-sub" style="margin:0">Aucune fiche enregistrée pour l'instant. Remplissez votre première fiche dans l'onglet « Auto-évaluation » : votre courbe apparaîtra ici.</p></div>`; }
+  else{
+    html+=`<p class="step-sub">Moyennes sur 4, fiche après fiche.${fiches.length===1?' La courbe se dessinera dès votre deuxième fiche.':''}</p>
+      <div class="evo-legend"><span><i style="background:#16284a;height:4px"></i><b>Moyenne générale</b></span>${G_GROUPS.map((gr,k)=>`<span><i style="background:${EVO_COLORS[k]}"></i>${gr.name}</span>`).join('')}</div>
+      ${evoChart(fiches)}
+      <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--navy);font-weight:600;font-size:14px">Voir le détail en tableau</summary>
+      <table class="evo" style="margin-top:8px"><tr><th>Fiche</th>${G_GROUPS.map((g,k)=>`<th>${k+1}</th>`).join('')}<th>Moy.</th></tr>
+      ${fiches.map(f=>`<tr><td>${f.module} · ${f.moment}</td>${f.dims.map(v=>`<td>${gFmt(v)}</td>`).join('')}<td><b>${gFmt(f.moyenne)}</b></td></tr>`).join('')}</table>
+      <p class="step-sub" style="margin:6px 0 0">${G_GROUPS.map((g,k)=>`${k+1}. ${g.name}`).join(' · ')}</p></details></div>`;
+  }
+  const hist=(saved.history||[]);
+  html+=`<div class="card"><h2 class="step-title">Mes challenges</h2>`+(hist.length?`<table class="evo"><tr><th>Session</th><th>Enregistrés le</th><th>Moyenne de mon auto-évaluation (sur 5)</th></tr>${hist.map(x=>{const v=x.ids.flatMap(id=>EVAL_SCALES.map(s=>+evalOf(id)[s.k]||0)).filter(Boolean); const m=v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1).replace('.',','):'—'; return `<tr><td>${SESSION_LIB[x.session]||''}</td><td>${new Date(x.savedAt).toLocaleDateString('fr-FR')}</td><td><b>${m}</b></td></tr>`;}).join('')}</table>`:`<p class="step-sub" style="margin:0">Vos challenges apparaîtront ici une fois leur auto-évaluation enregistrée.</p>`)+`</div>`;
+  const qz=saved.quiz||{};
+  html+=`<div class="card"><h2 class="step-title">Mes quiz</h2>`+(Object.keys(qz).length?`<table class="evo"><tr><th>Quiz</th><th>Meilleur score</th></tr>${Object.entries(qz).map(([k,v])=>`<tr><td>${QUIZ[k]?QUIZ[k].titre:k}</td><td><b>${v} / ${QUIZ[k]?QUIZ[k].questions.length:''}</b></td></tr>`).join('')}</table>`:`<p class="step-sub" style="margin:0">Vos scores apparaîtront ici après votre premier quiz.</p>`)+`</div>`;
+  if(saved.bilan){
+    const B=saved.bilan, P=B.precedent;
+    html+=`<div class="card"><h2 class="step-title">Mon bilan</h2><table class="evo"><tr><th>Domaine</th>${P?`<th>${new Date(P.date).toLocaleDateString('fr-FR')}</th>`:''}<th>${new Date(B.date).toLocaleDateString('fr-FR')}</th></tr>${BILAN.map(d=>{const m=r=>{const v=d.items.map(i=>+r[i.k]||0).filter(Boolean);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1).replace('.',','):'—';}; return `<tr><td>${d.dom}</td>${P?`<td>${m(P.rep)}</td>`:''}<td><b>${m(B.rep)}</b></td></tr>`;}).join('')}</table></div>`;
+  }
+  document.getElementById('evoBody').innerHTML=html;
+  const tip=document.getElementById('evoTip');
+  document.querySelectorAll('[data-evo]').forEach(r=>{
+    const show=e=>{ const f=fiches[+r.dataset.evo]; tip.innerHTML=`<b>${f.module} · ${f.moment}</b><br>`+G_GROUPS.map((g,k)=>`<span style="color:${EVO_COLORS[k]}">●</span> ${g.name} : ${gFmt(f.dims[k])}`).join('<br>')+`<br><b>Moyenne générale : ${gFmt(f.moyenne)}</b>`;
+      tip.style.display='block'; const box=r.closest('div').getBoundingClientRect(); const px=(e.touches?e.touches[0].clientX:e.clientX)-box.left; tip.style.left=Math.min(Math.max(px-90,0),box.width-200)+'px'; tip.style.top='10px'; };
+    r.addEventListener('mousemove',show); r.addEventListener('touchstart',show,{passive:true}); r.addEventListener('mouseleave',()=>tip.style.display='none');
+  });
+}
 
 /* ---------- Quiz ---------- */
 const QUIZ = {
