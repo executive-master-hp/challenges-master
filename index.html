@@ -96,6 +96,17 @@ button.main{width:100%;background:var(--accent);color:#fff;border:0;border-radiu
 .prio{border-left:4px solid var(--accent);padding:8px 12px;margin:10px 0;background:#fff;border-radius:0 10px 10px 0}
 .prio b{color:var(--navy)}
 .prio small{display:block;color:var(--muted);margin-top:3px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:var(--bg);padding:8px 0 10px;margin-bottom:8px}
+.tab{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 6px;font:600 14.5px Inter,sans-serif;color:var(--navy);cursor:pointer}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.qz{margin-bottom:14px}
+.qz .qn{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.qz h3{font-size:16.5px;margin:4px 0 12px;line-height:1.4;font-family:Inter,sans-serif;color:var(--ink)}
+.qopt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fbfaf7;border-radius:10px;padding:11px 12px;margin-bottom:8px;font:15px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.qopt.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:600}
+.qopt.ko{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.qopt:disabled{cursor:default}
+.qexp{font-size:14.5px;background:#f8f5ef;border-radius:10px;padding:10px 12px;margin-top:4px}
 footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
 @media (max-width:480px){h1{font-size:25px}.actions{grid-template-columns:1fr}}
 </style>
@@ -108,6 +119,13 @@ footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
   <p id="intro">Répondez à quelques questions sur votre réalité professionnelle. Vous recevrez deux challenges concrets pour expérimenter les outils vus en formation avant la prochaine session.</p>
 </header>
 
+<nav class="tabs" id="tabs">
+  <button class="tab on" data-tab="challenges">Mes challenges</button>
+  <button class="tab" data-tab="bilan">Mon bilan</button>
+  <button class="tab" data-tab="quiz">Quiz</button>
+</nav>
+
+<div class="tabpane" id="tab-challenges">
 <div class="welcome" id="welcome">
   <h2 id="wTitle">Bon retour</h2>
   <p id="wProfile"></p>
@@ -116,27 +134,6 @@ footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
     <button id="wResume" style="display:none">Retrouver et évaluer mes challenges</button>
     <button class="ghost" id="wEdit">Modifier mon profil</button>
   </div>
-</div>
-
-<div class="card" id="bilanEntry" style="display:none;border:2px solid var(--navy)">
-  <h2 class="step-title">Bilan de décembre</h2>
-  <p class="step-sub" style="margin-bottom:12px">Faites le point en 5 minutes sur vos compétences de manager-coach : le bilan vous indique vos 3 priorités et oriente vos prochains challenges.</p>
-  <button class="main" id="bilanOpen" style="background:var(--navy)">Faire mon bilan</button>
-</div>
-
-<div id="bilanSec" style="display:none">
-  <div class="card">
-    <h2 class="step-title">Mon bilan : ce que je dois travailler</h2>
-    <p class="step-sub">Pour chaque phrase, indiquez où vous en êtes aujourd'hui, de 1 (pas encore) à 5 (tout à fait). Répondez à partir de ce que vous faites vraiment, pas de ce que vous aimeriez faire.</p>
-    <div id="bilanQs"></div>
-    <div class="q" style="margin-top:18px">
-      <label class="title" for="bilanLibre">Ce que je veux travailler en priorité, avec mes mots <span style="font-weight:400;color:var(--muted)">(facultatif)</span></label>
-      <textarea id="bilanLibre" style="width:100%;min-height:70px;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fbfaf7"></textarea>
-    </div>
-  </div>
-  <button class="main" id="bilanGo">Voir mes priorités</button>
-  <div class="err" id="bilanErr"></div>
-  <div id="bilanRes"></div>
 </div>
 
 <div class="card" id="codeCard" style="background:#fbf7ef">
@@ -319,6 +316,42 @@ footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
     <textarea id="mailTxt" readonly style="width:100%;min-height:160px;padding:10px;border:1px solid var(--line);border-radius:10px;font:13px/1.45 Inter,sans-serif;background:#fff"></textarea>
   </div>
   <p class="privacy">Une fois vos challenges réalisés et évalués, envoyez votre auto-évaluation : elle s'ouvre dans votre messagerie, prête à partir vers l'équipe pédagogique. Si votre messagerie ne s'ouvre pas, copiez-la et envoyez-la à <b>christophe.massina@ffjudo.com</b>.<br><br>Votre profil, vos challenges et vos auto-évaluations sont enregistrés uniquement dans le navigateur de cet appareil. Rien n'est transmis sans votre envoi.</p>
+</div>
+
+</div>
+
+<div class="tabpane" id="tab-bilan" style="display:none">
+<div class="card tips" id="bilanClosed"><p style="margin:0">Le bilan de vos compétences ouvre le <b>1er décembre</b>. Revenez dans cet onglet à partir de cette date.</p></div>
+<div class="card" id="bilanEntry" style="display:none;border:2px solid var(--navy)">
+  <h2 class="step-title">Bilan de décembre</h2>
+  <p class="step-sub" style="margin-bottom:12px">Faites le point en 5 minutes sur vos compétences de manager-coach : le bilan vous indique vos 3 priorités et oriente vos prochains challenges.</p>
+  <button class="main" id="bilanOpen" style="background:var(--navy)">Faire mon bilan</button>
+</div>
+
+<div id="bilanSec" style="display:none">
+  <div class="card">
+    <h2 class="step-title">Mon bilan : ce que je dois travailler</h2>
+    <p class="step-sub">Pour chaque phrase, indiquez où vous en êtes aujourd'hui, de 1 (pas encore) à 5 (tout à fait). Répondez à partir de ce que vous faites vraiment, pas de ce que vous aimeriez faire.</p>
+    <div id="bilanQs"></div>
+    <div class="q" style="margin-top:18px">
+      <label class="title" for="bilanLibre">Ce que je veux travailler en priorité, avec mes mots <span style="font-weight:400;color:var(--muted)">(facultatif)</span></label>
+      <textarea id="bilanLibre" style="width:100%;min-height:70px;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fbfaf7"></textarea>
+    </div>
+  </div>
+  <button class="main" id="bilanGo">Voir mes priorités</button>
+  <div class="err" id="bilanErr"></div>
+  <div id="bilanRes"></div>
+</div>
+
+</div>
+
+<div class="tabpane" id="tab-quiz" style="display:none">
+  <div class="card">
+    <h2 class="step-title">Quiz : testez ce que vous avez retenu</h2>
+    <p class="step-sub">Choisissez la session, répondez, et découvrez l'explication après chaque réponse. Votre meilleur score est gardé sur cet appareil.</p>
+    <div class="chips" id="quizSessions"></div>
+  </div>
+  <div id="quizBody"></div>
 </div>
 
 <div style="text-align:center;margin-top:24px">
@@ -943,8 +976,7 @@ function renderBilanRes(){
     copyNote('bilanRes', subject+'\n\n'+body);
   });
   document.getElementById('bilanChallenges').addEventListener('click',()=>{
-    document.getElementById('bilanSec').style.display='none';
-    window.scrollTo({top:0,behavior:'smooth'});
+    showTab('challenges');
   });
 }
 function copyNote(where, txt){
@@ -1385,7 +1417,7 @@ if(bilanDispo()){
   document.getElementById('bilanEntry').style.display='block';
   if(saved.bilan){ document.getElementById('bilanOpen').textContent='Revoir ou refaire mon bilan'; }
 }
-if(location.hash==='#bilan'){ setTimeout(()=>document.getElementById('bilanOpen').click(),50); }
+if(location.hash==='#bilan'){ setTimeout(()=>{ showTab('bilan'); document.getElementById('bilanOpen').click(); },50); }
 paintChips();
 function welcome(){
   const P=saved.profile;
@@ -1418,6 +1450,61 @@ document.getElementById('wipeYes').addEventListener('click',()=>{
   try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){ location.hash=''; }
   location.reload();
 });
+/* ---------- Onglets ---------- */
+function showTab(t){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  document.querySelectorAll('.tabpane').forEach(p=>p.style.display = p.id==='tab-'+t ? '' : 'none');
+  if(t==='quiz') renderQuiz();
+  if(t==='bilan' && bilanDispo()){ document.getElementById('bilanClosed').style.display='none'; }
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
+/* ---------- Quiz ---------- */
+const QUIZ = {
+ 10:{titre:"Module 1 · Rôles Belbin et management d'équipe", questions:[
+  {q:"Quel rôle Belbin est le plus utile au lancement d'un projet ?",o:["Le finisseur","Le propulseur","Le spécialiste","L'équipier"],a:1,e:"Le propulseur est dynamique, à l'aise sous pression et pousse le groupe à l'action : c'est le rôle du lancement. Le finisseur intervient à la clôture."},
+  {q:"Une personne apaise les tensions et joue les médiatrices, mais hésite en situation de crise. Quel est son rôle ?",o:["Coordinateur","Promoteur","Équipier","Contrôleur-évaluateur"],a:2,e:"L'équipier est à l'écoute, diplomate et soude le groupe. Son défaut : il est indécis dans l'urgence et a du mal à recadrer."},
+  {q:"Qu'est-ce qui distingue le concepteur du promoteur ?",o:["Le concepteur est extraverti, le promoteur introverti","Le concepteur produit des idées originales, le promoteur explore les opportunités grâce à son réseau","Le concepteur contrôle la qualité, le promoteur planifie","Ils sont identiques : ce sont deux noms du même rôle"],a:1,e:"Ce sont deux facettes de l'innovation : le concepteur, plutôt introverti, crée des idées ; le promoteur, extraverti, trouve des contacts et des opportunités."},
+  {q:"Quel est le défaut typique du finisseur ?",o:["Il peut brusquer les autres","Son enthousiasme s'érode après le lancement","Son perfectionnisme l'empêche parfois de clôturer","Il néglige les détails"],a:2,e:"Le finisseur a le sens du détail et de la qualité, mais son perfectionnisme peut l'empêcher de décider, de déléguer et de clôturer."},
+  {q:"Quel rôle transforme des orientations générales en plan d'action concret ?",o:["L'organisateur","Le coordinateur","Le concepteur","Le spécialiste"],a:0,e:"L'organisateur est discipliné, fiable et pratique : il décline les orientations en plan d'action. Son revers : il n'aime pas les changements en cours de route."},
+  {q:"Dans la grille d'analyse du rôle, à quoi correspond la question « Contre qui ? »",o:["Aux collaborations efficaces","Aux tensions attendues","Aux phases du projet à éviter","Aux concurrents extérieurs"],a:1,e:"« Avec qui ? » désigne les collaborations efficaces, « Contre qui ? » les tensions attendues avec d'autres rôles."},
+  {q:"Un collaborateur compétent, autonome et motivé : quel style de management situationnel adopter ?",o:["Dire","Vendre","Participer","Déléguer"],a:3,e:"Déléguer : contrôle faible et soutien faible. Le manager confie la responsabilité, fait confiance et reste disponible."},
+  {q:"Un collaborateur qui a une certaine compétence mais manque encore de confiance ou de motivation : quel style ?",o:["Dire","Vendre","Participer","Déléguer"],a:1,e:"Vendre : le manager reste directif mais explique ses décisions et cherche l'engagement (contrôle élevé, soutien élevé)."},
+  {q:"Selon Belbin, quelles sont les trois caractéristiques principales du coordinateur réussi ?",o:["Créativité, expertise, perfectionnisme","Nature confiante, forte dominance, engagement fort envers des objectifs","Enthousiasme, réseau, optimisme","Discipline, loyauté, prudence"],a:1,e:"Le « président réussi » accepte les gens tels qu'ils sont, a une forte dominance qui contrebalance cette confiance, et un engagement moralement fondé envers des objectifs."},
+  {q:"Selon Cohen et Bailey (1997), qu'est-ce qui caractérise une équipe ?",o:["Des personnes qui partagent le même bureau","Des individus aux tâches interdépendantes, qui partagent la responsabilité des résultats","Un groupe dirigé par un seul manager","Des personnes ayant les mêmes compétences"],a:1,e:"Une équipe, ce sont des individus dont les tâches sont interdépendantes, qui partagent la responsabilité de résultats communs et sont perçus comme une entité sociale."}
+ ]}
+};
+let quizSession = 10, quizRep = {};
+function renderQuiz(){
+  const ss=document.getElementById('quizSessions');
+  ss.innerHTML=Object.entries(QUIZ).map(([k,v])=>`<button class="chip ${+k===quizSession?'on':''}" data-qs="${k}">${v.titre}</button>`).join('');
+  ss.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{quizSession=+b.dataset.qs; quizRep={}; renderQuiz();});
+  const Q=QUIZ[quizSession]; const best=(saved.quiz&&saved.quiz[quizSession])||null;
+  const n=Object.keys(quizRep).length, bons=Object.entries(quizRep).filter(([i,r])=>Q.questions[i].a===r).length;
+  let html=Q.questions.map((x,i)=>{
+    const r=quizRep[i], done=r!==undefined;
+    return `<div class="card qz"><div class="qn">Question ${i+1} sur ${Q.questions.length}</div><h3>${x.q}</h3>
+      ${x.o.map((t,j)=>`<button class="qopt ${done&&j===x.a?'ok':''} ${done&&j===r&&r!==x.a?'ko':''}" data-qi="${i}" data-qj="${j}" ${done?'disabled':''}>${t}</button>`).join('')}
+      ${done?`<div class="qexp"><b>${r===x.a?'Bonne réponse.':'Pas tout à fait.'}</b> ${x.e}</div>`:''}</div>`;
+  }).join('');
+  if(n===Q.questions.length){
+    html+=`<div class="card" style="background:var(--ok-soft);border-color:var(--ok)"><p style="margin:0 0 10px;color:var(--ok)"><b>Votre score : ${bons} / ${Q.questions.length}</b>${best?` · meilleur score : ${Math.max(best,bons)} / ${Q.questions.length}`:''}</p>
+      <button class="main" id="quizAgain" style="background:var(--navy)">Recommencer le quiz</button></div>`;
+  }else if(best){ html=`<p class="step-sub">Votre meilleur score : ${best} / ${Q.questions.length}</p>`+html; }
+  document.getElementById('quizBody').innerHTML=html;
+  document.querySelectorAll('.qopt[data-qi]').forEach(b=>b.onclick=()=>{
+    quizRep[+b.dataset.qi]=+b.dataset.qj;
+    const Q2=QUIZ[quizSession];
+    if(Object.keys(quizRep).length===Q2.questions.length){
+      const sc=Object.entries(quizRep).filter(([i,r])=>Q2.questions[i].a===r).length;
+      saved.quiz=saved.quiz||{}; saved.quiz[quizSession]=Math.max(saved.quiz[quizSession]||0,sc); save();
+    }
+    const y=window.scrollY; renderQuiz(); window.scrollTo({top:y});
+  });
+  const ag=document.getElementById('quizAgain'); if(ag) ag.onclick=()=>{quizRep={}; renderQuiz(); window.scrollTo({top:0});};
+}
+
 (async function init(){
   const m = (location.hash||'').match(/^#c-([A-Za-z0-9]{6})$/);
   const hashCode = m ? normCode(m[1]) : null;
