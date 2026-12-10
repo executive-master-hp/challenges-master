@@ -1618,13 +1618,14 @@ async function chargerFormateur(code, garderVue){
 function renderFormateur(){
   const D=FX.data, S=D.sessions.find(s=>s.n===FX.session);
   const prenom = D.nom.split(' ')[0];
-  const vues = [['challenges','Challenges possibles'],['resultats','Résultats'],...(D.admin?[['nominatif','Vue nominative']]:[]),['support','Support de cours'],['proposer','Proposer un challenge']];
+  const vues = [['challenges','Challenges possibles'],['resultats','Résultats'],...(D.admin?[['suivi','Suivi des stagiaires'],['nominatif','Vue nominative']]:[]),['support','Support de cours'],['proposer','Proposer un challenge']];
   if(!vues.some(v=>v[0]===FX.vue)) FX.vue='challenges';
   let corps='';
   if(!S) corps=`<div class="card tips"><p style="margin:0">Aucune session n'est encore associée à votre code. Contactez la coordination du master.</p></div>`;
   else if(FX.vue==='challenges') corps=vueChallenges(S);
   else if(FX.vue==='resultats') corps=vueResultats(S);
   else if(FX.vue==='nominatif') corps=vueNominative(S);
+  else if(FX.vue==='suivi') corps=vueSuivi();
   else if(FX.vue==='support') corps=vueSupport(S);
   else corps=vuePropositions(S);
   fEl().innerHTML=`
@@ -1634,13 +1635,14 @@ function renderFormateur(){
         ? 'Vue administrateur : toutes les sessions, avec le détail nominatif des challenges et des auto-évaluations.'
         : 'Vous voyez uniquement vos sessions. Les résultats des stagiaires sont anonymes et globaux : un chiffre n\'apparaît qu\'à partir de '+D.seuil+' stagiaires.'}</p>
     </div>
-    <div class="card"><h2 class="step-title">${D.sessions.length>1?'Choisissez la session':'Votre session'}</h2>
+    <div class="card" style="${FX.vue==='suivi'?'display:none':''}"><h2 class="step-title">${D.sessions.length>1?'Choisissez la session':'Votre session'}</h2>
       <div class="sessions" style="margin-top:10px">${D.sessions.map(s=>`<button class="session ${s.n===FX.session?'on':''}" data-fs="${s.n}"><b>${esc(s.court)} · ${esc(s.dates)}</b><span>${esc(s.lib.replace(s.court+' · ',''))}${D.admin?' · '+esc(s.formateur):''}</span></button>`).join('')}</div>
     </div>
     <nav class="tabs" style="position:static">${vues.map(([k,l])=>`<button class="tab ${k===FX.vue?'on':''}" data-fv="${k}">${l}</button>`).join('')}</nav>
     <div id="fCorps">${corps}</div>`;
   fEl().querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{ FX.session=+b.dataset.fs; renderFormateur(); });
   fEl().querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>{ FX.vue=b.dataset.fv; renderFormateur(); });
+  if(FX.vue==='suivi'){ const sel=document.getElementById('fFiltre'); if(sel) sel.onchange=()=>{ FX.filtre=sel.value; renderFormateur(); }; }
   if(S && FX.vue==='support') lierSupport(S);
   if(S && FX.vue==='proposer') lierProposition(S);
 }
@@ -1678,6 +1680,35 @@ function vueNominative(S){
     ${Object.values(par).sort((a,b)=>a.prenom.localeCompare(b.prenom,'fr')).map(p=>`<details class="fitem"><summary style="cursor:pointer"><b>${esc(p.prenom||'Sans prénom')}</b> <small>${esc(p.code)}</small> · ${p.lignes.some(l=>l.etape==='Auto-évaluation terminée')?'<span class="fstatut ok">auto-évaluation enregistrée</span>':'<span class="fstatut">challenges en cours</span>'}</summary>
       ${p.lignes.map(l=>`<div style="margin:8px 0 0 4px"><small>${fDate(l.date)} · ${esc(l.etape)}${l.score!==''&&l.score!==undefined&&l.score!==null?' · moyenne '+fNum(l.score)+' / 5':''}</small><br>${esc(titres(l))}${l.detail?`<div class="fdetail">${esc(l.detail)}</div>`:''}</div>`).join('')}
     </details>`).join('')}</div>`;
+}
+
+/* Suivi des stagiaires (administrateur) : quiz, auto-évaluations et bilans, avec leurs dates */
+function vueSuivi(){
+  const D=FX.data, S=D.suivi;
+  if(!S) return `<div class="card tips"><p style="margin:0">Pour afficher le suivi des stagiaires, collez la nouvelle version du script dans Apps Script et déployez-la, puis rechargez cette page.</p></div>`;
+  const tout=[...S.quiz,...S.challenges,...S.grilles,...(S.bilans||[])];
+  const noms=[...new Set(tout.map(x=>x.prenom).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+  const f=noms.includes(FX.filtre)?FX.filtre:'';
+  const tri=a=>a.filter(x=>!f||x.prenom===f).slice().sort((x,y)=>x.prenom.localeCompare(y.prenom,'fr')||(new Date(y.date)-new Date(x.date)));
+  const vide=t=>`<p style="margin:0;color:var(--muted)">${t}</p>`;
+  const quiz=tri(S.quiz), ch=tri(S.challenges), gr=tri(S.grilles), bi=tri(S.bilans||[]);
+  const nb=x=>x===null||x===undefined?'—':fNum(x);
+  return `<div class="card"><label class="title" for="fFiltre" style="display:block;font-weight:600;margin-bottom:6px">Stagiaire</label>
+      <select id="fFiltre" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fbfaf7">
+        <option value="">Tous les stagiaires (${noms.length})</option>${noms.map(n=>`<option ${n===f?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+    <div class="card"><h2 class="step-title">Quiz</h2><p class="step-sub">Chaque quiz terminé, avec son score et sa date.</p>
+      ${quiz.length?`<div style="overflow-x:auto"><table class="ftable"><thead><tr><th>Stagiaire</th><th>Quiz</th><th class="n">Score</th><th class="n">Date</th></tr></thead><tbody>
+      ${quiz.map(q=>`<tr><td><b>${esc(q.prenom)}</b></td><td>${esc(q.titre)}</td><td class="n">${esc(q.resultat||nb(q.score))}</td><td class="n">${fDate(q.date)}</td></tr>`).join('')}</tbody></table></div>`:vide('Aucun quiz terminé pour l\'instant.')}</div>
+    <div class="card"><h2 class="step-title">Auto-évaluations des challenges</h2><p class="step-sub">Moyenne des 4 notes sur 5, à la date d'enregistrement. Le détail est dans la vue nominative de la session.</p>
+      ${ch.length?`<div style="overflow-x:auto"><table class="ftable"><thead><tr><th>Stagiaire</th><th>Session et challenges</th><th class="n">Moyenne</th><th class="n">Date</th></tr></thead><tbody>
+      ${ch.map(c=>`<tr><td><b>${esc(c.prenom)}</b></td><td>${esc(c.session)}<br><small style="color:var(--muted)">${esc(c.challenges)}</small></td><td class="n">${nb(c.moyenne)} / 5</td><td class="n">${fDate(c.date)}</td></tr>`).join('')}</tbody></table></div>`:vide('Aucune auto-évaluation enregistrée pour l\'instant.')}</div>
+    <div class="card"><h2 class="step-title">Fiches d'auto-évaluation · Modules 2 et 3</h2><p class="step-sub">La grille remplie aux cinq moments du parcours, notée sur 4.</p>
+      ${gr.length?gr.map(g=>`<details class="fitem"><summary style="cursor:pointer"><b>${esc(g.prenom)}</b> · fiche du ${esc(g.moment)} · <b>${nb(g.moyenne)} / 4</b> <small>· enregistrée le ${fDate(g.date)}</small></summary>
+        <table class="ftable" style="margin-top:6px">${(S.dimensions||[]).map((d,k)=>`<tr><td>${esc(d)}</td><td class="n">${nb(g.dims[k])} / 4</td></tr>`).join('')}</table>
+        ${g.reflexions.map(r=>`<div class="fdetail"><b>${esc(r.q)}</b><br>${esc(r.r)}</div>`).join('')}</details>`).join('')
+        :vide('Aucune fiche pour l\'instant : la première est prévue le 15 janvier.')}</div>
+    <div class="card"><h2 class="step-title">Bilans</h2>
+      ${bi.length?bi.map(b=>`<div class="fitem"><b>${esc(b.prenom)}</b> · ${esc(b.periode)} <small>· le ${fDate(b.date)}</small><div class="fdetail">${esc(b.priorites)}</div></div>`).join(''):vide('Aucun bilan pour l\'instant.')}</div>`;
 }
 
 function vueSupport(S){
