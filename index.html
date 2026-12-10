@@ -137,6 +137,23 @@ button.main{width:100%;background:var(--accent);color:#fff;border:0;border-radiu
 table.evo{width:100%;border-collapse:collapse;font-size:13.5px}
 table.evo th,table.evo td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
 table.evo th:first-child,table.evo td:first-child{text-align:left}
+/* Espace formateur */
+.ftable{width:100%;border-collapse:collapse;font-size:14px}
+.ftable th,.ftable td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.ftable th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ftable td.n{text-align:center;white-space:nowrap;font-weight:600;color:var(--navy)}
+.ftable th.n{text-align:center}
+.fmask{color:var(--muted);font-weight:400!important}
+.fpour{font-size:13.5px;background:#eef1f7;color:var(--navy);border-radius:8px;padding:6px 10px;margin:0 0 12px}
+.fform label{display:block;font-weight:600;margin:14px 0 4px}
+.fform label small{font-weight:400;color:var(--muted)}
+.fform textarea,.fform select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fbfaf7}
+.fform textarea{min-height:80px;resize:vertical}
+.fstatut{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:#f1ede6;color:var(--muted)}
+.fstatut.ok{background:var(--ok-soft);color:var(--ok)}.fstatut.ko{background:var(--accent-soft);color:var(--accent)}
+.fitem{border-top:1px solid var(--line);padding:10px 0}.fitem:first-child{border-top:0}
+.fitem small{color:var(--muted)}
+.fdetail{white-space:pre-wrap;font-size:13px;background:#f8f5ef;border-radius:8px;padding:10px;margin-top:6px}
 footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
 @media (max-width:480px){h1{font-size:25px}.actions{grid-template-columns:1fr}}
 </style>
@@ -342,7 +359,7 @@ footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
   </div>
   <div class="toast" id="toast"></div>
   <div id="commitNote"></div>
-  <p class="privacy">Une fois vos challenges réalisés et évalués, cliquez sur « Enregistrer mon auto-évaluation » : elle est transmise à l'équipe pédagogique et ne peut plus être modifiée.</p>
+  <p class="privacy">Une fois vos challenges réalisés et évalués, cliquez sur « Enregistrer mon auto-évaluation » : elle est transmise à l'équipe pédagogique et ne peut plus être modifiée. Les formateurs voient uniquement des résultats anonymes et globaux ; le détail de vos réponses reste réservé à l'équipe de coordination du master.</p>
 </div>
 <div id="histo"></div>
 
@@ -420,7 +437,9 @@ footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
   <div id="quizBody"></div>
 </div>
 
-<div style="text-align:center;margin-top:24px">
+<div id="espaceFormateur" style="display:none"></div>
+
+<div id="wipeZone" style="text-align:center;margin-top:24px">
   <button id="wipeAsk" style="background:none;border:0;color:var(--muted);text-decoration:underline;font:13px Inter,sans-serif;cursor:pointer">Effacer mes données sur cet appareil</button>
   <div id="wipeBox" style="display:none;margin-top:8px;font-size:14px">Tout effacer (profil, challenges, auto-évaluations, bilan) ?
     <button id="wipeYes" style="margin-left:6px;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer">Oui, effacer</button>
@@ -655,10 +674,10 @@ async function tryCode(code){
 
 /* ---------- Envoi au tableau de suivi de l'équipe pédagogique ---------- */
 const SUIVI_URL = 'https://script.google.com/macros/s/AKfycbx0w7LuH645j-ETpabspOxM0En9i4My3IP0JoHtCToCTl3VM8AtTcJZulsdjDJ2GbBO/exec';
-function envoyer(etape, resume, score, detail, session){
+function envoyer(etape, resume, score, detail, session, extra){
   if(!SUIVI_URL) return Promise.resolve(false);
   const prenom = (document.getElementById('prenom').value.trim()) || (saved.profile&&saved.profile.prenom) || '';
-  const body = JSON.stringify({prenom, code:saved.code||'', session:session||SESSION_LIB[state.session]||'', etape, resume:resume||'', score:(score===undefined?'':score), detail:detail||''});
+  const body = JSON.stringify({prenom, code:saved.code||'', session:session||SESSION_LIB[state.session]||'', etape, resume:resume||'', score:(score===undefined?'':score), detail:detail||'', ...(extra||{})});
   return fetch(SUIVI_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body})
     .then(r=>r.text().then(t=>r.ok && /ok/.test(t)))
     .catch(()=>false);
@@ -1084,7 +1103,7 @@ document.getElementById('other').addEventListener('click',()=>{
 document.getElementById('restart').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 document.getElementById('commitBtn').addEventListener('click',()=>{
   saved.current.committed=Date.now(); save();
-  envoyer('Challenges relevés', saved.current.ids.map(id=>fill(byId(id).titre)).join(' ; '), '', saved.current.terrain?('Terrain : '+saved.current.terrain):'', SESSION_LIB[saved.current.session]);
+  envoyer('Challenges relevés', saved.current.ids.map(id=>fill(byId(id).titre)).join(' ; '), '', saved.current.terrain?('Terrain : '+saved.current.terrain):'', SESSION_LIB[saved.current.session], {ids:saved.current.ids.slice()});
   refreshStatus();
 });
 document.getElementById('saveEval').addEventListener('click',async()=>{
@@ -1093,7 +1112,8 @@ document.getElementById('saveEval').addEventListener('click',async()=>{
   btn.disabled=true; btn.textContent='Enregistrement en cours…';
   const notes=c.ids.flatMap(id=>EVAL_SCALES.map(s=>+evalOf(id)[s.k]||0)).filter(Boolean);
   const moy=notes.length?Math.round(notes.reduce((a,b)=>a+b,0)/notes.length*10)/10:'';
-  const ok = await envoyer('Auto-évaluation terminée', c.ids.map(id=>fill(byId(id).titre)).join(' ; '), moy, evalText(), SESSION_LIB[c.session]);
+  const notesParId = Object.fromEntries(c.ids.map(id=>{ const v=EVAL_SCALES.map(s=>+evalOf(id)[s.k]||0).filter(Boolean); return [id, v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*100)/100:null]; }));
+  const ok = await envoyer('Auto-évaluation terminée', c.ids.map(id=>fill(byId(id).titre)).join(' ; '), moy, evalText(), SESSION_LIB[c.session], {ids:c.ids.slice(), notes:notesParId});
   btn.disabled=false; btn.textContent='💾 Enregistrer mon auto-évaluation';
   if(!ok){
     document.getElementById('toast').style.color='var(--accent)';
@@ -1516,10 +1536,225 @@ function renderQuiz(){
   const ag=document.getElementById('quizAgain'); if(ag) ag.onclick=()=>{quizRep={}; quizSel={}; quizOrdre={}; renderQuiz(); window.scrollTo({top:0});};
 }
 
+/* ========== Espace formateur (lien #f-CODE) ==========
+   Le code est vérifié par le script du tableau de suivi : il ne renvoie que les données des sessions
+   auxquelles le code donne droit, et, pour un formateur, uniquement des chiffres anonymes (3 stagiaires minimum). */
+const estLienFormateur = () => /^#(f-[A-Za-z0-9-]*|formateur)$/.test(location.hash||'');
+window.addEventListener('hashchange',()=>{ if(estLienFormateur() && !FX.actif) location.reload(); });
+const FX = {actif:false, code:'', data:null, session:null, vue:'challenges'};
+const fillF = t => String(t).replace(/\{(\w+)\}/g,(m,k)=>LEX.entreprise[k]||m);
+const fNum = v => String(v).replace('.',',');
+const fDate = v => { const d=new Date(v); return isNaN(d) ? '' : d.toLocaleDateString('fr-FR'); };
+const fEl = () => document.getElementById('espaceFormateur');
+
+function pourQui(c){
+  const t = c.type==='soi' ? "Challenge sur soi : proposé à tous les stagiaires"
+    : c.needsTeam ? "Challenge avec les autres : proposé aux stagiaires qui managent ou accompagnent une équipe"
+    : "Challenge avec les autres : proposé à tous, y compris aux stagiaires sans équipe";
+  const PUB = {sport:"monde du sport",entraineur:"entraîneurs",accompagnant:"coachs et consultants",formateur:"formateurs",entreprise:"entreprise",institution:"institutions",manager:"managers",entrepreneur:"entrepreneurs"};
+  const mis = c.ctx ? ` · mis en avant pour : ${liste(c.ctx.map(x=>PUB[x]||x))}` : '';
+  const dur = c.duree>=120?'2 h ou plus':c.duree===60?'environ 1 h':'environ 30 min';
+  return `${t}${mis} · ${dur}`;
+}
+function carteFormateur(c){
+  const isSoi=c.type==='soi';
+  return `<div class="card ch">
+    <span class="tag ${isSoi?'soi':'col'}">${isSoi?'Challenge sur moi':'Challenge avec les autres'}</span>
+    <h3>${fillF(c.titre)}</h3>
+    <div class="tool">Outil : ${c.outil}</div>
+    <p class="fpour">👥 ${pourQui(c)}</p>
+    <div class="why">${fillF(c.pourquoi)}</div>
+    <h4>Votre mission</h4>
+    <ol>${c.mission.map(m=>`<li>${fillF(m)}</li>`).join('')}</ol>
+    ${c.aide&&AIDES[c.aide]?`<details class="aide"><summary>${AIDES[c.aide].t}</summary><ul>${AIDES[c.aide].l.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}
+    <h4>Vous aurez réussi si…</h4>
+    <p style="margin:0">${fillF(c.critere)}</p>
+    <h4>Question pour la prochaine session</h4>
+    <p style="margin:0"><em>${fillF(c.debrief)}</em></p>
+  </div>`;
+}
+async function appelFormateur(corps){
+  if(!SUIVI_URL) return {ok:false, erreur:"Le tableau de suivi n'est pas relié à cette page."};
+  try{
+    const r = await fetch(SUIVI_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(corps)});
+    const t = await r.text();
+    try{ return JSON.parse(t); }catch(e){ return {ok:false, erreur:"L'espace formateur n'est pas encore activé sur le serveur. Réessayez un peu plus tard."}; }
+  }catch(e){ return {ok:false, erreur:"Connexion impossible. Vérifiez votre connexion internet, puis réessayez."}; }
+}
+
+function ouvrirEspaceFormateur(){
+  FX.actif = true;
+  ['tabs','wipeZone'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+  document.querySelectorAll('.tabpane').forEach(p=>p.style.display='none');
+  document.querySelector('header h1').textContent='Espace formateur';
+  document.getElementById('intro').textContent="Vos sessions : les challenges proposés aux stagiaires, leurs résultats anonymes, le dépôt de votre support de cours et vos propositions de challenges.";
+  document.title='Espace formateur · Executive Master';
+  fEl().style.display='block';
+  const m=(location.hash||'').match(/^#f-([A-Za-z0-9-]+)$/);
+  const code = m ? normCode(m[1]) : '';
+  if(code) chargerFormateur(code); else connexionFormateur('');
+}
+function connexionFormateur(msg){
+  fEl().innerHTML=`<div class="card">
+    <h2 class="step-title">Accès formateur</h2>
+    <p class="step-sub">Saisissez le code personnel qui vous a été transmis par la coordination du master.</p>
+    <input type="text" id="fCode" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.12em" placeholder="Votre code">
+    <button class="main" id="fGo" style="margin-top:12px;background:var(--navy)">Ouvrir mon espace</button>
+    <div class="err" id="fErr">${msg?esc(msg):''}</div></div>`;
+  const go=()=>{ const k=normCode(document.getElementById('fCode').value); if(k.length<10){ document.getElementById('fErr').textContent='Code incomplet.'; return; } history.replaceState(null,'','#f-'+k); chargerFormateur(k); };
+  document.getElementById('fGo').onclick=go;
+  document.getElementById('fCode').onkeydown=e=>{ if(e.key==='Enter') go(); };
+}
+async function chargerFormateur(code, garderVue){
+  if(!garderVue) fEl().innerHTML=`<div class="card"><p style="margin:0;color:var(--muted)">Chargement de votre espace…</p></div>`;
+  const catalogue = BANK.map(c=>({id:c.id,s:c.s,titre:c.titre}));
+  const r = await appelFormateur({action:'formateur',code,catalogue});
+  if(!r || !r.ok){ connexionFormateur((r&&r.erreur)||'Code non reconnu.'); return; }
+  FX.code=code; FX.data=r;
+  if(!r.sessions.some(s=>s.n===FX.session)) FX.session = r.sessions.length ? r.sessions[0].n : null;
+  renderFormateur();
+}
+
+function renderFormateur(){
+  const D=FX.data, S=D.sessions.find(s=>s.n===FX.session);
+  const prenom = D.nom.split(' ')[0];
+  const vues = [['challenges','Challenges possibles'],['resultats','Résultats'],...(D.admin?[['nominatif','Vue nominative']]:[]),['support','Support de cours'],['proposer','Proposer un challenge']];
+  if(!vues.some(v=>v[0]===FX.vue)) FX.vue='challenges';
+  let corps='';
+  if(!S) corps=`<div class="card tips"><p style="margin:0">Aucune session n'est encore associée à votre code. Contactez la coordination du master.</p></div>`;
+  else if(FX.vue==='challenges') corps=vueChallenges(S);
+  else if(FX.vue==='resultats') corps=vueResultats(S);
+  else if(FX.vue==='nominatif') corps=vueNominative(S);
+  else if(FX.vue==='support') corps=vueSupport(S);
+  else corps=vuePropositions(S);
+  fEl().innerHTML=`
+    <div class="welcome" style="display:block">
+      <h2>Bonjour ${esc(prenom)}</h2>
+      <p style="margin:0">${D.admin
+        ? 'Vue administrateur : toutes les sessions, avec le détail nominatif des challenges et des auto-évaluations.'
+        : 'Vous voyez uniquement vos sessions. Les résultats des stagiaires sont anonymes et globaux : un chiffre n\'apparaît qu\'à partir de '+D.seuil+' stagiaires.'}</p>
+    </div>
+    <div class="card"><h2 class="step-title">${D.sessions.length>1?'Choisissez la session':'Votre session'}</h2>
+      <div class="sessions" style="margin-top:10px">${D.sessions.map(s=>`<button class="session ${s.n===FX.session?'on':''}" data-fs="${s.n}"><b>${esc(s.court)} · ${esc(s.dates)}</b><span>${esc(s.lib.replace(s.court+' · ',''))}${D.admin?' · '+esc(s.formateur):''}</span></button>`).join('')}</div>
+    </div>
+    <nav class="tabs" style="position:static">${vues.map(([k,l])=>`<button class="tab ${k===FX.vue?'on':''}" data-fv="${k}">${l}</button>`).join('')}</nav>
+    <div id="fCorps">${corps}</div>`;
+  fEl().querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{ FX.session=+b.dataset.fs; renderFormateur(); });
+  fEl().querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>{ FX.vue=b.dataset.fv; renderFormateur(); });
+  if(S && FX.vue==='support') lierSupport(S);
+  if(S && FX.vue==='proposer') lierProposition(S);
+}
+
+function vueChallenges(S){
+  const liste_ = BANK.filter(c=>c.s===S.n);
+  if(!liste_.length) return `<div class="card tips"><p style="margin:0">Aucun challenge n'est encore publié pour cette session. Ils seront préparés à partir de votre support de cours : déposez-le dans l'onglet « Support de cours ». Vous pouvez aussi proposer vos propres challenges.</p></div>`;
+  return `<div class="card tips"><p style="margin:0">Voici les ${liste_.length} challenges possibles, tels que les stagiaires les verront. Chaque stagiaire en reçoit deux, choisis selon son profil : un challenge sur soi et un challenge avec les autres. Certaines formulations (« votre équipe », « vos collaborateurs »…) s'adaptent à l'univers de chacun ; elles sont montrées ici dans la version « entreprise ».</p></div>`
+    + liste_.map(carteFormateur).join('');
+}
+
+function vueResultats(S){
+  const D=FX.data, st=Object.fromEntries((D.stats[S.n]||[]).map(x=>[x.id,x]));
+  const ch=BANK.filter(c=>c.s===S.n);
+  if(!ch.length) return `<div class="card tips"><p style="margin:0">Les résultats apparaîtront ici quand les stagiaires auront relevé les challenges de cette session.</p></div>`;
+  const cell=(x,v,suffixe)=>{ if(!x) return `<td class="n">0</td>`; return v===null||v===undefined ? `<td class="n fmask" title="moins de ${D.seuil} stagiaires">&lt; ${D.seuil}</td>` : `<td class="n">${fNum(v)}${suffixe||''}</td>`; };
+  const moy=x=>{ if(!x) return `<td class="n fmask">—</td>`; return x.moyenne===null||x.moyenne===undefined ? `<td class="n fmask">${x.releves===null?'&lt; '+D.seuil:'—'}</td>` : `<td class="n">${fNum(x.moyenne)} / 5</td>`; };
+  return `<div class="card">
+    <h2 class="step-title">Challenges distribués${D.admin?'':' · vue anonyme'}</h2>
+    <p class="step-sub">${D.admin?'Chiffres complets (vue administrateur).':`Aucun prénom, aucun code, aucun texte libre. Un chiffre n'apparaît qu'à partir de ${D.seuil} stagiaires, pour qu'on ne puisse pas deviner qui a répondu.`}</p>
+    <div style="overflow-x:auto"><table class="ftable"><thead><tr><th>Challenge</th><th class="n">Reçus</th><th class="n">Relevés</th><th class="n">Note</th></tr></thead>
+    <tbody>${ch.map(c=>{ const x=st[c.id]; return `<tr><td>${fillF(c.titre)}<br><small style="color:var(--muted)">${c.type==='soi'?'Sur soi':'Avec les autres'}</small></td>${cell(x,x&&x.recus)}${cell(x,x&&x.releves)}${moy(x)}</tr>`; }).join('')}</tbody></table></div>
+    <p class="privacy" style="margin-top:12px"><b>Reçus</b> : stagiaires qui ont choisi ce challenge parmi ceux qui leur étaient proposés. <b>Relevés</b> : stagiaires qui l'ont réalisé et ont enregistré leur auto-évaluation. <b>Note</b> : moyenne des 4 notes d'auto-évaluation sur 5 (challenge réalisé, critère atteint, aisance avec l'outil, effet observé).${D.admin?'':` <b>&lt; ${D.seuil}</b> : moins de ${D.seuil} stagiaires, chiffre masqué.`}</p>
+  </div>`;
+}
+
+function vueNominative(S){
+  const rows=(FX.data.nominatif&&FX.data.nominatif[S.n])||[];
+  if(!rows.length) return `<div class="card tips"><p style="margin:0">Aucun challenge relevé pour cette session pour l'instant.</p></div>`;
+  const par={};
+  rows.forEach(r=>{ const k=r.code||r.prenom; (par[k]=par[k]||{prenom:r.prenom,code:r.code,lignes:[]}).lignes.push(r); });
+  const titres=r=> r.ids&&r.ids.length&&r.ids.every(byId) ? r.ids.map(id=>fillF(byId(id).titre)).join(' ; ') : r.resume;
+  return `<div class="card"><h2 class="step-title">Vue nominative · ${Object.keys(par).length} stagiaire${Object.keys(par).length>1?'s':''}</h2>
+    <p class="step-sub">Réservée à la coordination du master : qui a reçu quoi, ce qui a été relevé et les auto-évaluations détaillées.</p>
+    ${Object.values(par).sort((a,b)=>a.prenom.localeCompare(b.prenom,'fr')).map(p=>`<details class="fitem"><summary style="cursor:pointer"><b>${esc(p.prenom||'Sans prénom')}</b> <small>${esc(p.code)}</small> · ${p.lignes.some(l=>l.etape==='Auto-évaluation terminée')?'<span class="fstatut ok">auto-évaluation enregistrée</span>':'<span class="fstatut">challenges en cours</span>'}</summary>
+      ${p.lignes.map(l=>`<div style="margin:8px 0 0 4px"><small>${fDate(l.date)} · ${esc(l.etape)}${l.score!==''&&l.score!==undefined&&l.score!==null?' · moyenne '+fNum(l.score)+' / 5':''}</small><br>${esc(titres(l))}${l.detail?`<div class="fdetail">${esc(l.detail)}</div>`:''}</div>`).join('')}
+    </details>`).join('')}</div>`;
+}
+
+function vueSupport(S){
+  const D=FX.data, sup=D.supports.filter(s=>D.admin || s.session===S.court);
+  return `<div class="card fform">
+    <h2 class="step-title">Déposer mon support de cours · ${esc(S.court)}</h2>
+    <p class="step-sub">Format PDF, PPTX ou DOCX, 20 Mo maximum. Le fichier est transmis à la coordination du master ; il sert de base pour préparer les challenges et le quiz de la session.</p>
+    <input type="file" id="fFichier" accept=".pdf,.pptx,.docx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+    <button class="main" id="fDepot" style="margin-top:14px">Déposer le support</button>
+    <div class="toast" id="fDepotMsg"></div>
+  </div>
+  <div class="card"><h2 class="step-title">${D.admin?'Supports déposés (tous les formateurs)':'Mes supports déposés'}</h2>
+    ${sup.length?sup.slice().reverse().map(s=>`<div class="fitem">${D.admin&&/^https:\/\//.test(s.lien)?`<a href="${esc(s.lien)}" target="_blank" rel="noopener">${esc(s.fichier)}</a>`:esc(s.fichier)}<br><small>${esc(s.session)} · déposé le ${fDate(s.date)}${D.admin?' par '+esc(s.formateur):''} · ${fNum(s.taille)} Mo</small></div>`).join('')
+      :'<p style="margin:0;color:var(--muted)">Aucun support déposé pour l\'instant.</p>'}
+  </div>`;
+}
+function lierSupport(S){
+  document.getElementById('fDepot').onclick=()=>{
+    const f=document.getElementById('fFichier').files[0], msg=document.getElementById('fDepotMsg'), btn=document.getElementById('fDepot');
+    const ko=t=>{ msg.style.color='var(--accent)'; msg.textContent=t; };
+    if(!f) return ko('Choisissez d\'abord un fichier.');
+    if(!/\.(pdf|pptx|docx)$/i.test(f.name)) return ko('Formats acceptés : PDF, PPTX ou DOCX.');
+    if(f.size>20*1024*1024) return ko('Le fichier dépasse 20 Mo.');
+    btn.disabled=true; btn.textContent='Envoi en cours…'; msg.style.color='var(--muted)'; msg.textContent='Selon la taille du fichier, cela peut prendre une minute.';
+    const rd=new FileReader();
+    rd.onerror=()=>{ btn.disabled=false; btn.textContent='Déposer le support'; ko('Le fichier n\'a pas pu être lu.'); };
+    rd.onload=async()=>{
+      const r=await appelFormateur({action:'depotSupport',code:FX.code,session:S.n,nom:f.name,contenu:String(rd.result).split(',')[1]||''});
+      btn.disabled=false; btn.textContent='Déposer le support';
+      if(!r.ok) return ko(r.erreur||'Le dépôt n\'a pas abouti.');
+      await chargerFormateur(FX.code,true);
+      const m=document.getElementById('fDepotMsg'); if(m){ m.style.color='var(--ok)'; m.textContent='✅ Support déposé. Merci ! La coordination du master est prévenue.'; }
+    };
+    rd.readAsDataURL(f);
+  };
+}
+
+function vuePropositions(S){
+  const D=FX.data, props=D.propositions;
+  const cls=s=>s==='Validé'?'ok':s==='Refusé'?'ko':'';
+  return `<div class="card fform">
+    <h2 class="step-title">Proposer un challenge</h2>
+    <p class="step-sub">Votre proposition est relue par la coordination du master. Une fois validée, elle est mise au format des autres challenges (consigne claire, critère de réussite observable) puis ajoutée à la page des stagiaires.</p>
+    <label for="pSession">Session</label>
+    <select id="pSession">${D.sessions.map(s=>`<option value="${s.n}" ${s.n===S.n?'selected':''}>${esc(s.court)} · ${esc(s.dates)}</option>`).join('')}</select>
+    <label for="pTitre">Titre du challenge</label><input type="text" id="pTitre" placeholder="Ex. Reformuler avant de répondre">
+    <label for="pPourqui">Pour qui et pourquoi <small>(à quels stagiaires il s'adresse, ce qu'il fait travailler)</small></label><textarea id="pPourqui"></textarea>
+    <label for="pConsigne">Consigne <small>(les étapes à suivre)</small></label><textarea id="pConsigne" style="min-height:120px"></textarea>
+    <label for="pCritere">Critère de réussite <small>(ce qu'on peut observer quand c'est réussi)</small></label><textarea id="pCritere"></textarea>
+    <label for="pAide">Aide éventuelle <small>(facultatif : un rappel du cours, un exemple)</small></label><textarea id="pAide"></textarea>
+    <button class="main" id="pGo" style="margin-top:14px">Envoyer ma proposition</button>
+    <div class="err" id="pMsg"></div>
+  </div>
+  <div class="card"><h2 class="step-title">${D.admin?'Toutes les propositions':'Mes propositions'}</h2>
+    ${props.length?props.slice().reverse().map(p=>`<div class="fitem"><span class="fstatut ${cls(p.statut)}">${esc(p.statut)}</span> <b>${esc(p.titre)}</b><br><small>${esc(p.session)} · ${fDate(p.date)}${D.admin?' · '+esc(p.formateur):''}</small>${p.commentaire?`<div class="fdetail">${esc(p.commentaire)}</div>`:''}</div>`).join('')
+      :'<p style="margin:0;color:var(--muted)">Aucune proposition pour l\'instant.</p>'}
+  </div>`;
+}
+function lierProposition(S){
+  document.getElementById('pGo').onclick=async()=>{
+    const v=id=>document.getElementById(id).value.trim(), msg=document.getElementById('pMsg'), btn=document.getElementById('pGo');
+    const manque=[['pTitre','le titre'],['pConsigne','la consigne'],['pCritere','le critère de réussite']].filter(([id])=>!v(id)).map(x=>x[1]);
+    if(manque.length){ msg.style.color='var(--accent)'; msg.textContent='Il manque : '+manque.join(', ')+'.'; return; }
+    btn.disabled=true; btn.textContent='Envoi en cours…';
+    const r=await appelFormateur({action:'proposition',code:FX.code,session:+v('pSession'),titre:v('pTitre'),pourqui:v('pPourqui'),consigne:v('pConsigne'),critere:v('pCritere'),aide:v('pAide')});
+    btn.disabled=false; btn.textContent='Envoyer ma proposition';
+    if(!r.ok){ msg.style.color='var(--accent)'; msg.textContent=r.erreur||'L\'envoi n\'a pas abouti.'; return; }
+    await chargerFormateur(FX.code,true);
+    const m=document.getElementById('pMsg'); if(m){ m.style.color='var(--ok)'; m.textContent='✅ Proposition envoyée. Elle apparaît ci-dessous avec le statut « À valider ».'; }
+  };
+}
+
 if(SUIVI_URL){
-  document.querySelectorAll('.privacy').forEach(p=>p.innerHTML="Une fois vos challenges réalisés et évalués, cliquez sur « Enregistrer mon auto-évaluation » : elle ne pourra plus être modifiée. Pour assurer votre suivi, vos challenges relevés, vos auto-évaluations, votre bilan et vos scores au quiz sont transmis à l'équipe pédagogique de l'Executive Master.");
+  document.querySelectorAll('.privacy').forEach(p=>p.innerHTML="Une fois vos challenges réalisés et évalués, cliquez sur « Enregistrer mon auto-évaluation » : elle ne pourra plus être modifiée. Pour assurer votre suivi, vos challenges relevés, vos auto-évaluations, votre bilan et vos scores au quiz sont transmis à l'équipe pédagogique de l'Executive Master. Les formateurs voient uniquement des résultats anonymes et globaux ; le détail de vos réponses reste réservé à l'équipe de coordination du master.");
 }
 (async function init(){
+  if(estLienFormateur()){ ouvrirEspaceFormateur(); return; }
   const m = (location.hash||'').match(/^#c-([A-Za-z0-9]{6})$/);
   const hashCode = m ? normCode(m[1]) : null;
   /* Lien personnel (#c-CODE) : on retrouve le profil même si l'appareil n'a rien gardé */
