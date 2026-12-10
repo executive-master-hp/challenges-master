@@ -673,7 +673,7 @@ async function tryCode(code){
 }
 
 /* ---------- Envoi au tableau de suivi de l'équipe pédagogique ---------- */
-const SUIVI_URL = 'https://script.google.com/macros/s/AKfycbx0w7LuH645j-ETpabspOxM0En9i4My3IP0JoHtCToCTl3VM8AtTcJZulsdjDJ2GbBO/exec';
+const SUIVI_URL = 'https://script.google.com/macros/s/AKfycbwCLWtB7IKM0fW-oMFMKx7Ysn0ngwXfvW6idqUkg2eT5ZUlkaE5V92Z_BwWOiqXVFGQ/exec';
 function envoyer(etape, resume, score, detail, session, extra){
   if(!SUIVI_URL) return Promise.resolve(false);
   const prenom = (document.getElementById('prenom').value.trim()) || (saved.profile&&saved.profile.prenom) || '';
