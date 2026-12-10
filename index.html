@@ -1642,7 +1642,19 @@ function renderFormateur(){
     <div id="fCorps">${corps}</div>`;
   fEl().querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{ FX.session=+b.dataset.fs; renderFormateur(); });
   fEl().querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>{ FX.vue=b.dataset.fv; renderFormateur(); });
-  if(FX.vue==='suivi'){ const sel=document.getElementById('fFiltre'); if(sel) sel.onchange=()=>{ FX.filtre=sel.value; renderFormateur(); }; }
+  if(FX.vue==='suivi'){
+    const sel=document.getElementById('fFiltre'); if(sel) sel.onchange=()=>{ FX.filtre=sel.value; renderFormateur(); };
+    fEl().querySelectorAll('[data-stag]').forEach(b=>b.onclick=()=>{ FX.filtre=b.dataset.stag; renderFormateur(); window.scrollTo({top:0}); });
+    const tip=document.getElementById('evoTip'), S2=FX.data.suivi;
+    if(tip && S2 && FX.filtre){
+      const fiches=chrono(S2.grilles.filter(x=>x.prenom===FX.filtre)).sort((a,b)=>(G_MOMENTS.indexOf(a.moment)-G_MOMENTS.indexOf(b.moment))||(new Date(a.date)-new Date(b.date)));
+      fEl().querySelectorAll('[data-evo]').forEach(r=>{
+        const show=e=>{ const f=fiches[+r.dataset.evo]; tip.innerHTML=`<b>Fiche du ${esc(f.moment)}</b><br>`+G_GROUPS.map((g,k)=>`<span style="color:${EVO_COLORS[k]}">●</span> ${g.name} : ${gFmt(f.dims[k])}`).join('<br>')+`<br><b>Moyenne générale : ${gFmt(f.moyenne)}</b>`;
+          tip.style.display='block'; const box=r.closest('div').getBoundingClientRect(); const px=(e.touches?e.touches[0].clientX:e.clientX)-box.left; tip.style.left=Math.min(Math.max(px-90,0),box.width-200)+'px'; tip.style.top='10px'; };
+        r.addEventListener('mousemove',show); r.addEventListener('touchstart',show,{passive:true}); r.addEventListener('mouseleave',()=>tip.style.display='none');
+      });
+    }
+  }
   if(S && FX.vue==='support') lierSupport(S);
   if(S && FX.vue==='proposer') lierProposition(S);
 }
@@ -1693,13 +1705,16 @@ function vueSuivi(){
   const vide=t=>`<p style="margin:0;color:var(--muted)">${t}</p>`;
   const quiz=tri(S.quiz), ch=tri(S.challenges), gr=tri(S.grilles), bi=tri(S.bilans||[]);
   const nb=x=>x===null||x===undefined?'—':fNum(x);
+  const tete = f ? evolutionStagiaire(f,S) : apercuEvolution(noms,S);
+  const masquer = f ? ' style="display:none"' : '';
   return `<div class="card"><label class="title" for="fFiltre" style="display:block;font-weight:600;margin-bottom:6px">Stagiaire</label>
       <select id="fFiltre" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fbfaf7">
         <option value="">Tous les stagiaires (${noms.length})</option>${noms.map(n=>`<option ${n===f?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
-    <div class="card"><h2 class="step-title">Quiz</h2><p class="step-sub">Chaque quiz terminé, avec son score et sa date.</p>
+    ${tete}
+    <div class="card"${masquer}><h2 class="step-title">Quiz</h2><p class="step-sub">Chaque quiz terminé, avec son score et sa date.</p>
       ${quiz.length?`<div style="overflow-x:auto"><table class="ftable"><thead><tr><th>Stagiaire</th><th>Quiz</th><th class="n">Score</th><th class="n">Date</th></tr></thead><tbody>
       ${quiz.map(q=>`<tr><td><b>${esc(q.prenom)}</b></td><td>${esc(q.titre)}</td><td class="n">${esc(q.resultat||nb(q.score))}</td><td class="n">${fDate(q.date)}</td></tr>`).join('')}</tbody></table></div>`:vide('Aucun quiz terminé pour l\'instant.')}</div>
-    <div class="card"><h2 class="step-title">Auto-évaluations des challenges</h2><p class="step-sub">Moyenne des 4 notes sur 5, à la date d'enregistrement. Le détail est dans la vue nominative de la session.</p>
+    <div class="card"${masquer}><h2 class="step-title">Auto-évaluations des challenges</h2><p class="step-sub">Moyenne des 4 notes sur 5, à la date d'enregistrement. Le détail est dans la vue nominative de la session.</p>
       ${ch.length?`<div style="overflow-x:auto"><table class="ftable"><thead><tr><th>Stagiaire</th><th>Session et challenges</th><th class="n">Moyenne</th><th class="n">Date</th></tr></thead><tbody>
       ${ch.map(c=>`<tr><td><b>${esc(c.prenom)}</b></td><td>${esc(c.session)}<br><small style="color:var(--muted)">${esc(c.challenges)}</small></td><td class="n">${nb(c.moyenne)} / 5</td><td class="n">${fDate(c.date)}</td></tr>`).join('')}</tbody></table></div>`:vide('Aucune auto-évaluation enregistrée pour l\'instant.')}</div>
     <div class="card"><h2 class="step-title">Fiches d'auto-évaluation · Modules 2 et 3</h2><p class="step-sub">La grille remplie aux cinq moments du parcours, notée sur 4.</p>
@@ -1709,6 +1724,59 @@ function vueSuivi(){
         :vide('Aucune fiche pour l\'instant : la première est prévue le 15 janvier.')}</div>
     <div class="card"><h2 class="step-title">Bilans</h2>
       ${bi.length?bi.map(b=>`<div class="fitem"><b>${esc(b.prenom)}</b> · ${esc(b.periode)} <small>· le ${fDate(b.date)}</small><div class="fdetail">${esc(b.priorites)}</div></div>`).join(''):vide('Aucun bilan pour l\'instant.')}</div>`;
+}
+
+/* Évolution d'un stagiaire : courbe de la grille, challenges, quiz et bilans dans l'ordre chronologique */
+const chrono=a=>a.slice().sort((x,y)=>new Date(x.date)-new Date(y.date));
+function domainesBilan(detail){
+  const res={};
+  BILAN.forEach(d=>{ const v=d.items.map(i=>{ const m=String(detail||'').match(new RegExp('- '+i.t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' : (\\d) / 5')); return m?+m[1]:0; }).filter(Boolean);
+    res[d.dom]=v.length?v.reduce((a,b)=>a+b,0)/v.length:null; });
+  return res;
+}
+function evolutionStagiaire(nom,S){
+  const de=a=>chrono((a||[]).filter(x=>x.prenom===nom));
+  const fiches=de(S.grilles).sort((a,b)=>(G_MOMENTS.indexOf(a.moment)-G_MOMENTS.indexOf(b.moment))||(new Date(a.date)-new Date(b.date)));
+  const ch=de(S.challenges), qz=de(S.quiz), bi=de(S.bilans);
+  const n1=v=>v===null||v===undefined?'—':(Math.round(v*10)/10).toString().replace('.',',');
+  const fleche=(a,b)=> (a===null||b===null||a===undefined||b===undefined)?'':(b>a?' <span style="color:var(--ok)">▲</span>':b<a?' <span style="color:var(--accent)">▼</span>':' <span style="color:var(--muted)">=</span>');
+  let h=`<div class="card"><h2 class="step-title">Évolution de ${esc(nom)}</h2>`;
+  h+=`<h4 style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px">Grille d'auto-évaluation · sur 4</h4>`;
+  if(fiches.length){
+    h+=`<div class="evo-legend"><span><i style="background:#16284a;height:4px"></i><b>Moyenne générale</b></span>${G_GROUPS.map((gr,k)=>`<span><i style="background:${EVO_COLORS[k]}"></i>${gr.name}</span>`).join('')}</div>
+      ${evoChart(fiches)}
+      <table class="evo" style="margin-top:8px"><tr><th>Fiche</th>${G_GROUPS.map((g,k)=>`<th>${k+1}</th>`).join('')}<th>Moy.</th><th>Date</th></tr>
+      ${fiches.map((f,i)=>`<tr><td>${esc(f.moment)}</td>${f.dims.map(v=>`<td>${n1(v)}</td>`).join('')}<td><b>${n1(f.moyenne)}</b>${i?fleche(fiches[i-1].moyenne,f.moyenne):''}</td><td>${fDate(f.date)}</td></tr>`).join('')}</table>
+      <p class="step-sub" style="margin:6px 0 0">${G_GROUPS.map((g,k)=>`${k+1}. ${g.name}`).join(' · ')}</p>`;
+  } else h+=`<p class="step-sub" style="margin:0">Aucune fiche pour l'instant (première fiche prévue le 15 janvier).</p>`;
+  h+=`<h4 style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px">Auto-évaluations des challenges · sur 5</h4>`;
+  h+= ch.length ? `<table class="evo"><tr><th>Session</th><th>Date</th><th>Moyenne</th></tr>${ch.map((c,i)=>`<tr><td>${esc(c.session)}</td><td>${fDate(c.date)}</td><td><b>${n1(c.moyenne)}</b>${i?fleche(ch[i-1].moyenne,c.moyenne):''}</td></tr>`).join('')}</table>`
+    : `<p class="step-sub" style="margin:0">Aucune auto-évaluation de challenge enregistrée.</p>`;
+  h+=`<h4 style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px">Quiz</h4>`;
+  h+= qz.length ? `<table class="evo"><tr><th>Quiz</th><th>Date</th><th>Score</th></tr>${qz.map(q=>`<tr><td>${esc(q.titre)}</td><td>${fDate(q.date)}</td><td><b>${esc(q.resultat||n1(q.score))}</b></td></tr>`).join('')}</table>`
+    : `<p class="step-sub" style="margin:0">Aucun quiz terminé.</p>`;
+  h+=`<h4 style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px">Bilans de compétences · moyenne par domaine sur 5</h4>`;
+  if(bi.length){
+    const doms=bi.map(b=>domainesBilan(b.detail));
+    const court=b=>{ const p=BILAN_PERIODES.find(x=>x.lib===b.periode); return p?p.court:b.periode; };
+    h+=`<table class="evo"><tr><th>Domaine</th>${bi.map(b=>`<th>${esc(court(b))}<br><small style="font-weight:400">${fDate(b.date)}</small></th>`).join('')}</tr>
+      ${BILAN.map(d=>`<tr><td>${d.dom}</td>${doms.map((m,j)=>`<td>${j===doms.length-1?'<b>':''}${n1(m[d.dom])}${j===doms.length-1?'</b>':''}${j?fleche(doms[j-1][d.dom],m[d.dom]):''}</td>`).join('')}</tr>`).join('')}</table>
+      <div class="fdetail" style="margin-top:8px"><b>Priorités du dernier bilan</b><br>${esc(bi[bi.length-1].priorites)}</div>`;
+  } else h+=`<p class="step-sub" style="margin:0">Aucun bilan pour l'instant.</p>`;
+  return h+`</div>`;
+}
+/* Vue d'ensemble : une ligne par stagiaire, première et dernière valeur de chaque suivi */
+function apercuEvolution(noms,S){
+  if(!noms.length) return '';
+  const n1=v=>v===null||v===undefined?'—':(Math.round(v*10)/10).toString().replace('.',',');
+  const pd=(a,nom)=>{ const x=chrono((a||[]).filter(y=>y.prenom===nom)); return x.length?[x[0],x[x.length-1],x.length]:null; };
+  const deux=(p,k,sur)=>!p?'—':(p[2]>1?`${n1(p[0][k])} → <b>${n1(p[1][k])}</b>`:`<b>${n1(p[1][k])}</b>`)+(sur?` <small style="color:var(--muted)">/ ${sur}</small>`:'');
+  return `<div class="card"><h2 class="step-title">Évolution · vue d'ensemble</h2><p class="step-sub">Première puis dernière valeur. Cliquez sur un prénom pour voir son évolution détaillée.</p>
+    <div style="overflow-x:auto"><table class="ftable"><thead><tr><th>Stagiaire</th><th class="n">Grille</th><th class="n">Challenges</th><th class="n">Quiz</th><th class="n">Dernier bilan</th></tr></thead><tbody>
+    ${noms.map(nom=>{ const g=pd(S.grilles,nom), c=pd(S.challenges,nom), q=pd(S.quiz,nom), b=pd(S.bilans,nom);
+      return `<tr><td><button data-stag="${esc(nom)}" style="background:none;border:0;padding:0;font:600 14px Inter,sans-serif;color:var(--navy);text-decoration:underline;cursor:pointer">${esc(nom)}</button></td>
+        <td class="n">${deux(g,'moyenne',4)}</td><td class="n">${deux(c,'moyenne',5)}</td><td class="n">${q?esc(q[1].resultat||n1(q[1].score)):'—'}</td><td class="n">${b?fDate(b[1].date):'—'}</td></tr>`; }).join('')}
+    </tbody></table></div></div>`;
 }
 
 function vueSupport(S){
