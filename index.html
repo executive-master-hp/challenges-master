@@ -449,6 +449,18 @@ footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
 </div>
 
 <script>
+/* ---------- Aperçu « vue stagiaire » (?apercu=1) : rien n'est gardé sur l'appareil ni envoyé au tableau ---------- */
+const APERCU = new URLSearchParams(location.search).has('apercu');
+const STOCK = APERCU ? sessionStorage : localStorage;
+if(APERCU){
+  window.fetch = async () => new Response(JSON.stringify({ok:true}), {status:200, headers:{'Content-Type':'application/json'}});
+  document.addEventListener('DOMContentLoaded',()=>{
+    const b=document.createElement('div');
+    b.textContent="Aperçu de la vue stagiaire : vous pouvez tout essayer, rien n'est enregistré ni envoyé au tableau de suivi.";
+    b.style.cssText='position:sticky;top:0;z-index:50;background:#fff4d6;color:#5a4300;border-bottom:1px solid #e8d49a;padding:8px 12px;font-size:13px;text-align:center';
+    document.body.prepend(b);
+  });
+}
 /* ---------- Lexique selon l'univers ---------- */
 const LEX = {
   entreprise:{exres:"« ce dossier nous fait gagner un client important »",exmet:"« voici les trois étapes du dossier »",exrel:"« l'équipe compte sur toi »",monequipe:"mon équipe",equipe:"votre équipe",membres:"vos collaborateurs",membre:"un collaborateur",reunion:"réunion d'équipe",seance:"réunion"},
@@ -777,10 +789,10 @@ function appliquerBilan(){
 }
 
 /* ---------- Stockage local ---------- */
-const STORE_KEY="emhp-challenges-v2";
+const STORE_KEY=APERCU?"emhp-apercu":"emhp-challenges-v2";
 function load(){
   try{
-    const v2=JSON.parse(localStorage.getItem(STORE_KEY)); if(v2) return v2;
+    const v2=JSON.parse(STOCK.getItem(STORE_KEY)); if(v2||APERCU) return v2||{};
     const v1=JSON.parse(localStorage.getItem("emhp-challenges-v1"));
     if(v1 && v1.state){ /* reprise de l'ancienne version */
       const s=v1.state;
@@ -791,7 +803,7 @@ function load(){
   }catch(e){}
   return {};
 }
-function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(saved));}catch(e){}}
+function save(){try{STOCK.setItem(STORE_KEY,JSON.stringify(saved));}catch(e){}}
 let saved = load();
 /* Remise à zéro demandée par l'équipe pédagogique : efface une fois les données de ces stagiaires sur leur appareil */
 const RESETS = {U88HZX:{p:'Maya',n:1}}; /* Maya retirée du master (10/12/2026) */
@@ -1618,7 +1630,8 @@ async function chargerFormateur(code, garderVue){
 function renderFormateur(){
   const D=FX.data, S=D.sessions.find(s=>s.n===FX.session);
   const prenom = D.nom.split(' ')[0];
-  const vues = [['challenges','Challenges possibles'],['resultats','Résultats'],...(D.admin?[['suivi','Suivi des stagiaires'],['nominatif','Vue nominative']]:[]),...(D.lecture?[]:[['support','Support de cours'],['proposer','Proposer un challenge']])];
+  if(D.lecture) document.getElementById('intro').textContent="Toutes les sessions : les challenges proposés aux stagiaires, leurs résultats, le suivi de chacun et la vue stagiaire.";
+  const vues = [['challenges','Challenges possibles'],['resultats','Résultats'],...(D.admin?[['suivi','Suivi des stagiaires'],['nominatif','Vue nominative']]:[]),...(D.lecture?[]:[['support','Support de cours'],['proposer','Proposer un challenge']]),['stagiaire','Vue stagiaire']];
   if(!vues.some(v=>v[0]===FX.vue)) FX.vue='challenges';
   let corps='';
   if(!S) corps=`<div class="card tips"><p style="margin:0">Aucune session n'est encore associée à votre code. Contactez la coordination du master.</p></div>`;
@@ -1626,6 +1639,7 @@ function renderFormateur(){
   else if(FX.vue==='resultats') corps=vueResultats(S);
   else if(FX.vue==='nominatif') corps=vueNominative(S);
   else if(FX.vue==='suivi') corps=vueSuivi();
+  else if(FX.vue==='stagiaire') corps=vueStagiaire();
   else if(FX.vue==='support') corps=vueSupport(S);
   else corps=vuePropositions(S);
   fEl().innerHTML=`
@@ -1637,7 +1651,7 @@ function renderFormateur(){
         ? 'Vue administrateur : toutes les sessions, avec le détail nominatif des challenges et des auto-évaluations.'
         : 'Vous voyez uniquement vos sessions. Les résultats des stagiaires sont anonymes et globaux : un chiffre n\'apparaît qu\'à partir de '+D.seuil+' stagiaires.'}</p>
     </div>
-    <div class="card" style="${FX.vue==='suivi'?'display:none':''}"><h2 class="step-title">${D.sessions.length>1?'Choisissez la session':'Votre session'}</h2>
+    <div class="card" style="${FX.vue==='suivi'||FX.vue==='stagiaire'?'display:none':''}"><h2 class="step-title">${D.sessions.length>1?'Choisissez la session':'Votre session'}</h2>
       <div class="sessions" style="margin-top:10px">${D.sessions.map(s=>`<button class="session ${s.n===FX.session?'on':''}" data-fs="${s.n}"><b>${esc(s.court)} · ${esc(s.dates)}</b><span>${esc(s.lib.replace(s.court+' · ',''))}${D.admin?' · '+esc(s.formateur):''}</span></button>`).join('')}</div>
     </div>
     <nav class="tabs" style="position:static">${vues.map(([k,l])=>`<button class="tab ${k===FX.vue?'on':''}" data-fv="${k}">${l}</button>`).join('')}</nav>
@@ -1661,6 +1675,12 @@ function renderFormateur(){
   if(S && FX.vue==='proposer') lierProposition(S);
 }
 
+/* Vue stagiaire : la page des stagiaires en mode aperçu, sans enregistrement ni envoi */
+function vueStagiaire(){
+  const url = location.pathname + '?apercu=1';
+  return `<div class="card tips"><p style="margin:0">Voici la page telle que les stagiaires la découvrent avec leur lien personnel. Vous pouvez remplir le profil, recevoir les 2 challenges, faire l'auto-évaluation, le bilan et les quiz : c'est un aperçu, rien n'est enregistré ni envoyé au tableau de suivi. <a href="${url}" target="_blank" rel="noopener">Ouvrir en plein écran</a></p></div>
+    <div class="card" style="padding:0;overflow:hidden"><iframe src="${url}" title="Vue stagiaire" style="width:100%;height:80vh;border:0;display:block"></iframe></div>`;
+}
 function vueChallenges(S){
   const liste_ = BANK.filter(c=>c.s===S.n);
   if(!liste_.length) return `<div class="card tips"><p style="margin:0">Aucun challenge n'est encore publié pour cette session. Ils seront préparés à partir de votre support de cours : déposez-le dans l'onglet « Support de cours ». Vous pouvez aussi proposer vos propres challenges.</p></div>`;
