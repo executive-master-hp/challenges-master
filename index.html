@@ -1618,7 +1618,7 @@ async function chargerFormateur(code, garderVue){
 function renderFormateur(){
   const D=FX.data, S=D.sessions.find(s=>s.n===FX.session);
   const prenom = D.nom.split(' ')[0];
-  const vues = [['challenges','Challenges possibles'],['resultats','Résultats'],...(D.admin?[['suivi','Suivi des stagiaires'],['nominatif','Vue nominative']]:[]),['support','Support de cours'],['proposer','Proposer un challenge']];
+  const vues = [['challenges','Challenges possibles'],['resultats','Résultats'],...(D.admin?[['suivi','Suivi des stagiaires'],['nominatif','Vue nominative']]:[]),...(D.lecture?[]:[['support','Support de cours'],['proposer','Proposer un challenge']])];
   if(!vues.some(v=>v[0]===FX.vue)) FX.vue='challenges';
   let corps='';
   if(!S) corps=`<div class="card tips"><p style="margin:0">Aucune session n'est encore associée à votre code. Contactez la coordination du master.</p></div>`;
@@ -1631,7 +1631,9 @@ function renderFormateur(){
   fEl().innerHTML=`
     <div class="welcome" style="display:block">
       <h2>Bonjour ${esc(prenom)}</h2>
-      <p style="margin:0">${D.admin
+      <p style="margin:0">${D.lecture
+        ? 'Vue direction pédagogique : toutes les sessions, les résultats, le suivi des stagiaires et le détail nominatif, en consultation.'
+        : D.admin
         ? 'Vue administrateur : toutes les sessions, avec le détail nominatif des challenges et des auto-évaluations.'
         : 'Vous voyez uniquement vos sessions. Les résultats des stagiaires sont anonymes et globaux : un chiffre n\'apparaît qu\'à partir de '+D.seuil+' stagiaires.'}</p>
     </div>
